@@ -1,4 +1,4 @@
-<!doctype html><!--flipr-ui 1.20.0--><html lang="fr"><head><meta charset="utf-8">
+<!doctype html><!--flipr-ui 1.21.0--><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Flipr</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--line:#e7e9ee;--line2:#f0f2f5;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--brand:#0d7c86;--brand-50:#e8f5f6;--green:#15803d;--red:#dc2626;--amber:#b45309;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
@@ -77,7 +77,7 @@ h1{font-size:22px;font-weight:700;margin:0 0 2px;letter-spacing:-.4px}.muted{col
 </div>
 <nav class="nav">
  <button data-p="search" class="on" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/></svg>Accueil</button>
- <button data-p="shop" onclick="go('shop')"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Boutique</button>
+ <button data-p="browse" onclick="browse([])"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Parcourir</button>
  <button data-p="create" class="fab" onclick="go('create')"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Créer</button>
  <button data-p="comp" onclick="go('comp')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M17 11l2 2 4-4"/></svg>Concurrents</button>
  <button data-p="account" onclick="go('account')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Compte</button>
@@ -287,9 +287,18 @@ window.__vclosed=()=>{go(page)};
 /* ----- navigation ----- */
 let page='search';
 let CAT=null,BPATH=[];
-function goHome(){window.__res=null;REF=null;CAT=null;BPATH=[];$('q').value='';$('qx').classList.add('hide');go('search');homeSearch()}
+function goHome(){if(page!=='search'||VIEW!=='home')nav();window.__res=null;REF=null;CAT=null;BPATH=[];$('q').value='';$('qx').classList.add('hide');go('search');homeSearch()}
 function delHist(k){const H=JSON.parse(localStorage.getItem('hist')||'[]');if(k==null)H.length=0;else H.splice(k,1);localStorage.setItem('hist',JSON.stringify(H));homeSearch()}
-function go(p){page=p;document.querySelector('.top').classList.toggle('hide',p!=='search');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));['search','shop','create','comp','account'].forEach(k=>$('p-'+k).classList.toggle('hide',k!==p));
+let VIEW='home',STACK=[],NOPUSH=false,NAVLOCK=false,BKSELF=false;
+const hl=k=>document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
+function snap(){const r=window.__res,c=CAT,rf=REF,bp=BPATH.slice(),pg=page,qv=$('q').value,vw=VIEW;
+ return ()=>{if(pg!=='search'){go(pg);return}CAT=c;REF=rf;BPATH=bp;$('q').value=qv;$('qx').classList.toggle('hide',!qv);window.__res=r;if(page!=='search')go('search');if(r)paint();else if(vw==='browse')browse(bp);else homeSearch()}}
+function nav(){if(NOPUSH||NAVLOCK)return;NAVLOCK=true;setTimeout(()=>{NAVLOCK=false},0);STACK.push(snap());if(STACK.length>40)STACK.shift();syncBack()}
+function navBack(){const f=STACK.pop();if(!f){goHome();return}NOPUSH=true;try{f()}finally{NOPUSH=false}syncBack();scrollTo(0,0)}
+/* la touche Retour du téléphone retire l'élément « sheet » : on s'en sert de relais */
+function syncBack(){const need=!!$('sheetR')||STACK.length>0;let d=document.getElementById('sheet');if(need&&!d){d=document.createElement('i');d.id='sheet';d.hidden=true;document.body.insertBefore(d,document.body.firstChild)}else if(!need&&d){BKSELF=true;d.remove();setTimeout(()=>{BKSELF=false},0)}}
+new MutationObserver(ms=>{if(BKSELF)return;for(const m of ms)for(const n of m.removedNodes)if(n.id==='sheet'){if($('sheetR'))closeSheet();else navBack();syncBack();return}}).observe(document.body,{childList:true});
+function go(p){if(p!==page)nav();page=p;document.querySelector('.top').classList.toggle('hide',p!=='search');hl(p==='shop'?'account':p);['search','shop','create','comp','account'].forEach(k=>$('p-'+k).classList.toggle('hide',k!==p));
  if(p==='search'&&!window.__res)homeSearch();if(p==='shop')loadShop();if(p==='create')paintCreate();if(p==='comp')loadComp();if(p==='account')account();scrollTo(0,0)}
 function needLogin(where){return `<div class="panel" style="text-align:center;padding:26px 16px"><h1>Connecte ton Vinted</h1><p class="muted">Le site de Vinted va s'ouvrir : appuie sur « S'inscrire | Se connecter », connecte-toi, puis appuie sur « Revenir à Flipr » en haut. Flipr ne voit jamais ton mot de passe.</p><button class="btn pri" style="width:100%" onclick="login()">Se connecter à Vinted</button><p class="small muted">Utilise ton e-mail et ton mot de passe Vinted (la connexion « Google » peut être refusée dans une appli).</p></div>`}
 /* ----- recherche ----- */
@@ -313,14 +322,13 @@ async function refreshAll(auto){if(BUSY)return;BUSY=true;const st=t=>{if($('rfSt
  try{const T=tracks();for(const t of T){st('Produit « '+esc(t.q)+' »…');try{recordTrack(t,await V('js-search',[t.q]),!auto)}catch(e){}LW('tracks',T)}
   if(logged()){const C=comps();for(const c of C){st('Vendeur '+esc(c.login||'')+'…');try{await compRead(c)}catch(e){}}LW('comps',C);st('Ta boutique…');try{saveShopSum(await V('js-shop',[myUid()]))}catch(e){}}
   LW('lastRefresh',Date.now())}finally{BUSY=false}if(page==='search'&&!window.__res)homeSearch()}
-function homeSearch(){const H=LS('hist',[]),T=tracks(),C=comps(),E=LS('events',[]),sh=LS('shopsum',null),lr=LS('lastRefresh',0);const ok=logged();const mine=sh&&sh.uid===myUid()?sh:null;
+function homeSearch(){VIEW='home';hl('search');const H=LS('hist',[]),T=tracks(),C=comps(),E=LS('events',[]),sh=LS('shopsum',null),lr=LS('lastRefresh',0);const ok=logged();const mine=sh&&sh.uid===myUid()?sh:null;
  const news=C.reduce((a,c)=>a+(c.news||0),0),det=T.reduce((a,t)=>a+(t.sold||0),0);
  $('p-search').innerHTML=`<div class="sec"><h1>Résumé du jour</h1><button class="btn sm" onclick="refreshAll()">Actualiser</button></div>
   <p class="muted small" id="rfSt">Dernier relevé : ${ago(lr)}${T.length||C.length?'':' · suis un produit ou un vendeur pour remplir cet écran'}</p>
   <div class="tiles"><div class="tile" onclick="go('shop')"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><div class="n">${mine?mine.n:'–'}</div><div class="l">Ma boutique</div><div class="h">${mine?(mine.sold??'–')+' ventes · ♥ '+mine.favs:ok?'à relever':'non connectée'}</div></div>
    <div class="tile" onclick="go('comp')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="m16 11 2 2 4-4"/></svg><div class="n">${C.length}</div><div class="l">Concurrents</div><div class="h">${C.length?(news?news+' nouveauté'+(news>1?'s':''):'rien de nouveau'):'aucun suivi'}</div></div>
    <div class="tile" onclick="$('trkBox')&&$('trkBox').scrollIntoView({behavior:'smooth'})"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg><div class="n">${T.length}</div><div class="l">Produits suivis</div><div class="h">${T.length?det+' vente'+(det>1?'s':'')+' détectée'+(det>1?'s':''):'aucun suivi'}</div></div></div>
-  <button class="btn" style="width:100%;margin-top:12px;justify-content:space-between" onclick="browse([])"><span style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 24 24" style="color:var(--brand)"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Parcourir par catégorie</span><svg viewBox="0 0 24 24" style="width:18px;height:18px;color:var(--ink3)"><path d="m9 6 6 6-6 6"/></svg></button>
   ${ok?'':needLogin()}
   <div class="panel" id="trkBox"><div class="sec"><b>Produits suivis</b></div>${T.length?T.map((t,k)=>{const l=t.h[t.h.length-1]||{},f=t.h[0]||{};const pos=l.max>l.min?Math.round((l.med-l.min)/(l.max-l.min)*100):50;const dm=f.med&&l.med&&t.h.length>1?Math.round((l.med-f.med)/f.med*100):0;
     return `<div class="trk"><div class="hd"><div class="t" onclick="$('q').value=this.dataset.q;doSearch()" data-q="${esc(t.q)}">${esc(t.q)}</div>${spark(t.h)}<button class="link" style="margin:0;color:var(--ink3)" onclick="delTrack(${k})" aria-label="Ne plus suivre">✕</button></div>
@@ -334,20 +342,20 @@ function homeSearch(){const H=LS('hist',[]),T=tracks(),C=comps(),E=LS('events',[
  if((T.length||C.length)&&!BUSY&&Date.now()-lr>6*3600000)refreshAll(true)}
 const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/raouda|rawda|rauda/g,'rawdah');
 let MODE='exact',SORT='fav';
-async function doSearch(ph){const q=$('q').value.trim();if(!q&&!CAT)return;if(q)$('qx').classList.remove('hide');if(page!=='search')go('search');
+async function doSearch(ph){const q=$('q').value.trim();if(!q&&!CAT)return;nav();if(q)$('qx').classList.remove('hide');if(page!=='search')go('search');
  $('p-search').innerHTML=`<div class="sk" style="height:26px;width:55%"></div><div class="kpis">${'<div class="sk" style="height:72px"></div>'.repeat(4)}</div><div class="grid">${'<div><div class="sk" style="aspect-ratio:3/4"></div><div class="sk" style="height:12px;width:70%;margin-top:8px"></div></div>'.repeat(6)}</div>`;
  try{const t=Date.now();const L=await V('js-search',[q,CAT?CAT.i:null]);window.__res={q,L,ms:Date.now()-t,ph:ph&&ph.b64?ph:null,cat:CAT,pg:1,more:L.length>=90};
   const P=L.map(l=>l.price).filter(x=>x>0).sort((a,b)=>a-b);const med=P.length?P[Math.floor(P.length/2)]:null;
   if(q&&!CAT){const H=JSON.parse(localStorage.getItem('hist')||'[]').filter(h=>h.q!==q);H.unshift({q,n:L.length,med,ts:Date.now()});localStorage.setItem('hist',JSON.stringify(H.slice(0,12)))}
   if(q&&!CAT){const T=tracks();const t=T.find(t=>nrm(t.q)===nrm(q));if(t){recordTrack(t,L);LW('tracks',T)}}
   paint();return L}catch(e){$('p-search').innerHTML=`<div class="panel"><div class="err">${esc(e.message)}</div><p class="small muted">Si Vinted demande une vérification, ouvre « Compte » puis « Ouvrir Vinted » et valide-la toi-même.</p><button class="btn" onclick="doSearch()">Réessayer</button></div>`}}
-function paint(){const {q,L,ms,cat}=window.__res;const ws=nrm(q).split(/[^a-z0-9]+/).filter(w=>w.length>=2);
+function paint(){VIEW='results';const {q,L,ms,cat}=window.__res;hl(cat?'browse':'search');const ws=nrm(q).split(/[^a-z0-9]+/).filter(w=>w.length>=2);
  const ph=window.__res.ph;if(ph&&ph.same&&MODE==='sim'){}else if(MODE==='sim')MODE='exact';
  let S=ph&&ph.same?(MODE==='exact'?L.filter(l=>ph.same.has(l.id)):MODE==='sim'?L.filter(l=>ph.same.has(l.id)||ph.sim.has(l.id)):L):MODE==='exact'?L.filter(l=>{const t=nrm(l.title);return ws.every(w=>new RegExp('(^|[^a-z0-9])'+w+'([^a-z0-9]|$)').test(t))}):L;if(MODE==='exact'&&S.length<3&&!(ph&&ph.same))S=L;
  const P=S.map(l=>l.price).filter(x=>x>0).sort((a,b)=>a-b);const pc=f=>P.length?P[Math.min(P.length-1,Math.floor(P.length*f))]:null;
  const R=S.filter(l=>!REF||l.id!==REF.id);if(SORT==='fav')R.sort((a,b)=>b.favs-a.favs);if(SORT==='asc')R.sort((a,b)=>a.price-b.price);if(SORT==='desc')R.sort((a,b)=>b.price-a.price);
  const H='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.3-8.4C1.1 8.9 2.3 5.5 5.5 5.5c2 0 3.2 1.1 4.5 2.6 1.3-1.5 2.5-2.6 4.5-2.6 3.2 0 4.4 3.4 2.8 6.1C19 15.6 12 20 12 20Z"/></svg>';
- $('p-search').innerHTML=`<button class="back" onclick="${cat?'browse()':'goHome()'}"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>${cat?'Catégories':'Accueil'}</button>${cat?`<div><div class="chip"><span>${esc(cat.path)}</span><button onclick="CAT=null;if($('q').value.trim())doSearch();else goHome()" aria-label="Retirer">✕</button></div></div>`:''}${refBar(P)}${ph?`<div class="panel" style="display:flex;gap:12px;align-items:center;margin-top:0"><img src="data:image/jpeg;base64,${ph.b64}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"><div style="min-width:0"><div class="small muted">Reconnu sur ta photo</div><b>${esc(ph.nom||q)}</b><div class="small muted" id="phState">${ph.same?(ph.same.size+' identique'+(ph.same.size>1?'s':'')+' · '+ph.sim.size+' similaire'+(ph.sim.size>1?'s':'')):ph.err?esc(ph.err):'<span class="spin"></span> L\'IA trie les annonces…'}</div></div></div>`:''}<div class="sec"><h1 style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${q?'« '+esc(q)+' »':esc(cat.t)}</h1>${q&&!cat?`<button class="btn sm ${isTrk(q)?'':'pri'}" style="flex:none;margin-left:8px" onclick="toggleTrack()">${isTrk(q)?'✓ Suivi':'Suivre ce produit'}</button>`:''}</div><p class="muted small">${S.length} annonces comparées · ${S.reduce((a,l)=>a+l.favs,0)} favoris au total</p>
+ $('p-search').innerHTML=`<button class="back" onclick="navBack()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Retour</button>${cat?`<div><div class="chip"><span>${esc(cat.path)}</span><button onclick="CAT=null;if($('q').value.trim())doSearch();else goHome()" aria-label="Retirer">✕</button></div></div>`:''}${refBar(P)}${ph?`<div class="panel" style="display:flex;gap:12px;align-items:center;margin-top:0"><img src="data:image/jpeg;base64,${ph.b64}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"><div style="min-width:0"><div class="small muted">Reconnu sur ta photo</div><b>${esc(ph.nom||q)}</b><div class="small muted" id="phState">${ph.same?(ph.same.size+' identique'+(ph.same.size>1?'s':'')+' · '+ph.sim.size+' similaire'+(ph.sim.size>1?'s':'')):ph.err?esc(ph.err):'<span class="spin"></span> L\'IA trie les annonces…'}</div></div></div>`:''}<div class="sec"><h1 style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${q?'« '+esc(q)+' »':esc(cat.t)}</h1>${q&&!cat?`<button class="btn sm ${isTrk(q)?'':'pri'}" style="flex:none;margin-left:8px" onclick="toggleTrack()">${isTrk(q)?'✓ Suivi':'Suivre ce produit'}</button>`:''}</div><p class="muted small">${S.length} annonces comparées · ${S.reduce((a,l)=>a+l.favs,0)} favoris au total</p>
   <div class="kpis"><div class="kpi"><div class="l">Le moins cher</div><div class="v">${eur0(P[0])}</div></div><div class="kpi"><div class="l">Prix médian</div><div class="v">${eur0(pc(.5))}</div><div class="h">50 % des annonces en dessous</div></div>
    <div class="kpi hl"><div class="l">Prix conseillé pour vendre</div><div class="v">${eur0(pc(.5))}</div></div><div class="kpi"><div class="l">Pour vendre vite</div><div class="v">${eur0(pc(.25))}</div></div></div>
   <div class="seg"><button class="${MODE==='exact'?'on':''}" onclick="MODE='exact';paint()">${ph&&ph.same?'Identiques':'Produit exact'}</button>${ph&&ph.same?`<button class="${MODE==='sim'?'on':''}" onclick="MODE='sim';paint()">+ Similaires</button>`:''}<button class="${MODE==='all'?'on':''}" onclick="MODE='all';paint()">Tout (${L.length})</button></div>
@@ -362,7 +370,7 @@ async function loadShop(){const P=$('p-shop');if(!logged()){P.innerHTML=needLogi
   localStorage.setItem('shop_'+uid,JSON.stringify({ts:Date.now(),favs:Object.fromEntries(S.items.map(i=>[i.id,i.favs])),sold:S.sold}));
   window.__shop=S.items;const favs=S.items.reduce((a,i)=>a+i.favs,0);saveShopSum(S);const d=i=>prev&&prev.favs&&prev.favs[i.id]!=null?i.favs-prev.favs[i.id]:0;
   const ds=prev&&prev.sold!=null&&S.sold!=null?S.sold-prev.sold:0;
-  P.innerHTML=`<h1>Ma boutique · ${esc(S.login)}</h1><p class="muted small">Lu à l'instant depuis ce téléphone${prev?' · évolution depuis le dernier passage':''}.</p>
+  P.innerHTML=`<button class="back" onclick="go('account')"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Compte</button><h1>Ma boutique · ${esc(S.login)}</h1><p class="muted small">Lu à l'instant depuis ce téléphone${prev?' · évolution depuis le dernier passage':''}.</p>
    <div class="kpis k3"><div class="kpi"><div class="l">En ligne</div><div class="v">${S.items.length}</div></div><div class="kpi"><div class="l">Ventes</div><div class="v">${S.sold??'–'}${ds>0?' <span style="font-size:13px">+'+ds+'</span>':''}</div></div><div class="kpi"><div class="l">Favoris</div><div class="v">${favs}</div></div></div>
    <div class="panel">${S.items.sort((a,b)=>b.favs-a.favs).map(i=>`<a class="row" onclick="openItem('${esc(i.id)}',true)"><img loading="lazy" src="${esc(i.photo)}"><div class="b"><div class="t">${esc(i.title)}</div><div><b>${eur(i.price)}</b></div><div class="small muted">♥ ${i.favs} ${d(i)>0?`<span class="pill g">+${d(i)}</span>`:''} · ${i.views} vues</div>
     <button class="btn sm" style="margin-top:6px" onclick="event.stopPropagation();$('q').value=this.dataset.t;doSearch()" data-t="${esc(i.title)}">Comparer les prix</button> <button class="btn sm pri" style="margin-top:6px" onclick="event.stopPropagation();improve(window.__shop.find(x=>x.id==='${esc(i.id)}'))">Améliorer avec l'IA</button></div></a>`).join('')||'<div class="muted">Aucun article en ligne.</div>'}</div>`}
@@ -479,11 +487,11 @@ async function loadComp(){const P=$('p-comp');if(!logged()){P.innerHTML=needLogi
  LW('comps',C);if($('cpList')&&C.length)$('cpList').innerHTML=html}
 
 /* ----- fiche article, dans Flipr ----- */
-function closeSheet(){const s=$('sheet');if(s)s.remove()}
-function sheet(title,html){closeSheet();const d=document.createElement('div');d.id='sheet';d.className='sheet';d.innerHTML=`<div class="bar"><button onclick="closeSheet()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</div></div><div id="sheetBody">${html}</div>`;document.body.appendChild(d)}
+function closeSheet(){const s=$('sheetR');if(s)s.remove();syncBack()}
+function sheet(title,html){closeSheet();const d=document.createElement('div');d.id='sheetR';d.className='sheet';d.innerHTML=`<div class="bar"><button onclick="closeSheet()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</div></div><div id="sheetBody">${html}</div>`;document.body.appendChild(d);syncBack()}
 async function openItem(id,mine){const base=(window.__shop||[]).find(x=>x.id===id)||((window.__res||{}).L||[]).find(x=>x.id===id)||{};
  sheet(base.title||'Annonce',`${base.photo?`<div class="gal"><img src="${esc(base.photo)}"></div>`:''}<div class="wrap"><div class="big">${eur(base.price)}</div><div class="panel" style="text-align:center"><span class="spin"></span> &nbsp;Chargement de la fiche…</div></div>`);
- try{const d=await V('js-item',[id]);if(!$('sheet'))return;if(d.gone){$('sheetBody').innerHTML='<div class="wrap"><div class="panel">Cette annonce n\'est plus en ligne (vendue ou retirée).</div></div>';return}
+ try{const d=await V('js-item',[id]);if(!$('sheetR'))return;if(d.gone){$('sheetBody').innerHTML='<div class="wrap"><div class="panel">Cette annonce n\'est plus en ligne (vendue ou retirée).</div></div>';return}
   const s=d.seller||{};const isMine=mine||(s.user_id&&s.user_id===myUid());window.__item={id,title:d.title,desc:d.description,price:d.price,photos:d.photos,photo:(d.photos||[])[0]};
   const at=[['Marque',d.brand],['Taille',d.size],['État',d.condition],['Couleur',d.color],['Mis en ligne',d.added],['Favoris',d.favs!=null?d.favs+' personne'+(d.favs>1?'s':''):'']].filter(x=>x[1]);
   $('sheetBody').innerHTML=`<div class="gal">${(d.photos||[]).map(u=>`<img loading="lazy" src="${esc(u)}">`).join('')}</div>
@@ -497,7 +505,7 @@ async function openItem(id,mine){const base=(window.__shop||[]).find(x=>x.id===i
     :`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${esc(s.login||'Vendeur')}</b><div class="small muted">${s.reviews!=null?s.reviews+' évaluations':''}</div></div>${s.user_id?`<button class="btn sm ${isFol(s.user_id)?'':'pri'}" data-fu="${esc(s.user_id)}" data-big="1" onclick="toggleFollow('${esc(s.user_id)}','${esc(s.login||'')}')">${isFol(s.user_id)?'✓ Suivi · arrêter':'Suivre ce vendeur'}</button>`:''}</div></div>`}
     <button class="btn" style="width:100%;margin-top:12px" onclick="compareItem()">Comparer les prix de ce produit</button>
     <div style="text-align:center;margin-top:14px"><a class="small muted" href="https://www.vinted.fr/items/${esc(id)}">Voir cette annonce dans Vinted</a></div></div>`}
- catch(e){if($('sheet'))$('sheetBody').querySelector('.panel').innerHTML=`<span class="err">${esc(e.message)}</span>`}}
+ catch(e){if($('sheetR'))$('sheetBody').querySelector('.panel').innerHTML=`<span class="err">${esc(e.message)}</span>`}}
 function editItem(){const i=window.__item;sheet('Modifier mon annonce',`<div class="wrap"><div class="lab">Titre</div><input id="edT" class="inp" value="${esc(i.title)}">
   <div class="lab">Description</div><textarea id="edD" class="inp" style="min-height:200px">${esc(i.desc||'')}</textarea>
   <div class="lab">Prix (€)</div><input id="edP" class="inp" inputmode="decimal" value="${i.price!=null?String(i.price).replace('.',','):''}">
@@ -507,14 +515,14 @@ function pushEdit(){const i=window.__item;if(!logged()){toast('Connecte d\'abord
  window.__pub={title:$('edT').value.trim(),desc:$('edD').value.trim(),price:parseFloat($('edP').value.replace(',','.'))||null,photos:[],done:false};closeSheet();A.vintedOpen('https://www.vinted.fr/items/'+i.id+'/edit')}
 /* ----- parcourir par catégorie, comme dans Vinted ----- */
 async function getTree(){const c=LS('tree',null);if(c&&c.T&&Date.now()-c.ts<7*86400000)return c.T;const T=await V('js-tree',[]);try{LW('tree',{ts:Date.now(),T})}catch(e){}return T}
-async function browse(path){if(path)BPATH=path;window.__res=null;REF=null;CAT=null;$('q').value='';$('qx').classList.add('hide');if(page!=='search')go('search');const P=$('p-search');
+async function browse(path){nav();VIEW='browse';if(path)BPATH=path;window.__res=null;REF=null;CAT=null;$('q').value='';$('qx').classList.add('hide');if(page!=='search')go('search');const P=$('p-search');
  if(!LS('tree',null))P.innerHTML='<div class="panel" style="text-align:center;padding:26px"><span class="spin"></span><p class="small muted" style="margin-top:10px">Chargement des catégories de Vinted…</p></div>';
  let T;try{T=await getTree()}catch(e){P.innerHTML=`<button class="back" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Accueil</button><div class="panel"><div class="err">${esc(e.message)}</div><button class="btn" style="margin-top:8px" onclick="browse()">Réessayer</button></div>`;return}
  let list=T,names=[],node=null;for(const id of BPATH){node=list.find(n=>n.i===id);if(!node){BPATH=[];list=T;names=[];node=null;break}names.push(node.t);list=node.c}
  const up=JSON.stringify(BPATH.slice(0,-1));const CH='<svg viewBox="0 0 24 24" style="width:18px;height:18px;color:var(--ink3)"><path d="m9 6 6 6-6 6"/></svg>';
  P.innerHTML=`<button class="back" onclick="${BPATH.length?`browse(${up})`:'goHome()'}"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>${BPATH.length?(names.length>1?esc(names[names.length-2]):'Catégories'):'Accueil'}</button>
   <h1>${node?esc(node.t):'Parcourir'}</h1><p class="muted small">${node?esc(names.join(' › ')):'Choisis une catégorie : Flipr te montre les annonces et compare les prix.'}</p>
-  <div class="panel" style="padding:4px 14px">${node?`<div class="cat all" onclick="pickCat(${node.i})"><b>Tout voir dans « ${esc(node.t)} »</b>${CH}</div>`:''}${list.map(n=>`<div class="cat" onclick="${n.c.length?`browse(${JSON.stringify(BPATH.concat(n.i))})`:`pickCat(${n.i},${JSON.stringify(BPATH)})`}"><span>${esc(n.t)}</span>${CH}</div>`).join('')}</div>`;scrollTo(0,0)}
+  <div class="panel" style="padding:4px 14px">${node?`<div class="cat all" onclick="pickCat(${node.i})"><b>Tout voir dans « ${esc(node.t)} »</b>${CH}</div>`:''}${list.map(n=>`<div class="cat" onclick="${n.c.length?`browse(${JSON.stringify(BPATH.concat(n.i))})`:`pickCat(${n.i},${JSON.stringify(BPATH)})`}"><span>${esc(n.t)}</span>${CH}</div>`).join('')}</div>`;hl('browse');scrollTo(0,0)}
 async function pickCat(id,base){const T=await getTree();const ids=base?base.concat(id):BPATH;let list=T,names=[],node=null;for(const i of ids){node=list.find(n=>n.i===i);if(!node)return;names.push(node.t);list=node.c}CAT={i:node.i,t:node.t,path:names.join(' › ')};MODE='all';SORT='rel';doSearch()}
 /* ----- produit de référence, gardé en haut pendant la comparaison ----- */
 let REF=null;
@@ -529,6 +537,7 @@ function account(){const ok=logged();const key=A&&A.hasAiKey();const me=ok?(loca
    <button class="btn" style="width:100%;margin-top:10px" onclick="logoutAsk(this)">Se déconnecter / changer de compte</button><div id="acOut"></div>`
   :`<p class="small muted">La recherche marche sans compte. Pour voir et modifier une boutique, connecte-toi : le site de Vinted s'ouvre dans Flipr, tu te connectes, puis « Revenir à Flipr ».</p>
    <button class="btn pri" style="width:100%;margin-top:10px" onclick="login()">Se connecter à Vinted</button>`}</div>
+ ${ok?`<div class="panel" onclick="go('shop')"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;align-items:center;gap:12px;min-width:0"><svg viewBox="0 0 24 24" style="color:var(--brand);width:26px;height:26px"><path d="M4 7h16l-1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><div style="min-width:0"><b>Ma boutique</b><div class="small muted">${(()=>{const m=LS('shopsum',null);return m&&m.uid===myUid()?m.n+' articles en ligne · '+(m.sold??'–')+' ventes · ♥ '+m.favs:'Mes articles, leurs favoris, les améliorer avec l\'IA'})()}</div></div></div><svg viewBox="0 0 24 24" style="width:18px;height:18px;color:var(--ink3)"><path d="m9 6 6 6-6 6"/></svg></div></div>`:''}
  <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Clé IA (annonces et photos)</b><span class="pill ${key?'g':'r'}">${key?'Active':'À récupérer'}</span></div>
   <p class="small muted">${key?"Les annonces sont écrites par l'IA directement depuis ce téléphone.":"À faire une seule fois, avec l'ordinateur allumé et Tailscale activé : la clé est copiée dans ce téléphone sans s'afficher."}</p>
   ${key?'':`<button class="btn pri" style="width:100%;margin-top:10px" onclick="importKey2(this)">Récupérer la clé depuis l'ordinateur</button>`}</div>
