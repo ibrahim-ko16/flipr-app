@@ -1,4 +1,4 @@
-<!doctype html><!--flipr-ui 1.15.0--><html lang="fr"><head><meta charset="utf-8">
+<!doctype html><!--flipr-ui 1.16.0--><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Flipr</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--line:#e7e9ee;--line2:#f0f2f5;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--brand:#0d7c86;--brand-50:#e8f5f6;--green:#15803d;--red:#dc2626;--amber:#b45309;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
@@ -432,15 +432,21 @@ function refBar(P){if(!REF)return '';const med=P&&P.length?P[Math.floor(P.length
  if(med&&REF.price){const d=Math.round((REF.price-med)/med*100);v=Math.abs(d)<5?'<span class="pill">au prix du marché</span>':d>0?`<span class="pill r">${d} % au-dessus de la médiane</span>`:`<span class="pill g">${-d} % sous la médiane</span>`}
  return `<div class="ref"><img src="${esc(REF.photo||'')}" onclick="openItem('${esc(REF.id)}')"><div class="b" onclick="openItem('${esc(REF.id)}')"><div class="small muted">Produit comparé</div><div class="t">${esc(REF.title)}</div><div><b>${eur(REF.price)}</b> ${v}</div></div><button onclick="REF=null;paint()" aria-label="Retirer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}
 /* ----- compte ----- */
-function account(){const ok=logged();const key=A&&A.hasAiKey();$('p-account').innerHTML=`<h1>Compte</h1>
- <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Vinted</b><span class="pill ${ok?'g':'r'}">${ok?'Connecté':'Non connecté'}</span></div>
-  <p class="small muted">${ok?"Ta boutique et tes annonces sont lues et modifiées avec ton compte, depuis ce téléphone.":"La recherche marche sans compte. Pour voir et modifier ta boutique, connecte-toi une fois : le site de Vinted s'ouvre dans Flipr, tu te connectes, puis « Revenir à Flipr »."}</p>
-  <button class="btn ${ok?'':'pri'}" style="width:100%;margin-top:10px" onclick="login()">${ok?'Changer de compte Vinted':'Se connecter à Vinted'}</button></div>
- <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Clé IA (annonces)</b><span class="pill ${key?'g':'r'}">${key?'Active':'À récupérer'}</span></div>
+function account(){const ok=logged();const key=A&&A.hasAiKey();const me=ok?(localStorage.getItem('me_'+myUid())||''):'';$('p-account').innerHTML=`<h1>Compte</h1>
+ <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Compte Vinted</b><span class="pill ${ok?'g':'r'}">${ok?'Connecté':'Non connecté'}</span></div>
+  ${ok?`<div style="margin-top:8px;font-size:17px;font-weight:700" id="acMe">${me?esc(me):'<span class="spin"></span>'}</div><p class="small muted">C'est la boutique de ce compte que Flipr affiche et modifie.</p>
+   <button class="btn" style="width:100%;margin-top:10px" onclick="logoutAsk(this)">Se déconnecter / changer de compte</button><div id="acOut"></div>`
+  :`<p class="small muted">La recherche marche sans compte. Pour voir et modifier une boutique, connecte-toi : le site de Vinted s'ouvre dans Flipr, tu te connectes, puis « Revenir à Flipr ».</p>
+   <button class="btn pri" style="width:100%;margin-top:10px" onclick="login()">Se connecter à Vinted</button>`}</div>
+ <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Clé IA (annonces et photos)</b><span class="pill ${key?'g':'r'}">${key?'Active':'À récupérer'}</span></div>
   <p class="small muted">${key?"Les annonces sont écrites par l'IA directement depuis ce téléphone.":"À faire une seule fois, avec l'ordinateur allumé et Tailscale activé : la clé est copiée dans ce téléphone sans s'afficher."}</p>
   ${key?'':`<button class="btn pri" style="width:100%;margin-top:10px" onclick="importKey2(this)">Récupérer la clé depuis l'ordinateur</button>`}</div>
- <div class="panel"><b>Flipr autonome</b><p class="small muted">Tout part de ce téléphone, sans ordinateur. Version des écrans : ${A&&A.uiVersion?esc(A.uiVersion()):'–'} · mise à jour automatique à chaque ouverture.</p>
-  <button class="btn" style="width:100%;margin-top:10px" onclick="A.setAutoMode(false);location.href='file:///android_asset/index.html'">Passer au mode maison (ordinateur)</button></div>`}
+ <div class="panel"><b>Mode de fonctionnement</b><p class="small muted">Mode autonome : tout part de ce téléphone, sans ordinateur. Version des écrans : ${A&&A.uiVersion?esc(A.uiVersion()):'–'} · mise à jour automatique à chaque ouverture.</p>
+  <button class="btn" style="width:100%;margin-top:10px" onclick="A.setAutoMode(false);location.href='file:///android_asset/index.html'">Passer au mode maison (ordinateur)</button></div>`;
+ if(ok&&!me){const u=myUid();V('js-shop',[u]).then(S=>{if(S&&S.login){localStorage.setItem('me_'+u,S.login);if($('acMe'))$('acMe').textContent=S.login}}).catch(()=>{if($('acMe'))$('acMe').textContent='Compte n° '+u})}}
+function logoutAsk(btn){$('acOut').innerHTML=A.vintedLogout?`<div class="panel" style="background:#fef2f2;border-color:#fecaca;box-shadow:none"><b>Déconnecter ce compte Vinted de Flipr ?</b><p class="small muted">Les recherches, les vendeurs suivis et la clé IA restent dans le téléphone. Tu pourras ensuite te connecter avec un autre compte.</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" onclick="$('acOut').innerHTML=''">Annuler</button><button class="btn" style="flex:1;color:var(--red)" onclick="doLogout()">Déconnecter</button></div></div>`
+ :`<div class="panel" style="background:#fffbeb;border-color:#fcd34d;box-shadow:none"><b>Déconnexion manuelle</b><p class="small muted">Cette version de l'appli ne sait pas encore déconnecter toute seule. Ouvre Vinted ci-dessous, touche ton profil en bas à droite, puis « Se déconnecter » tout en bas, et reviens à Flipr.</p><button class="btn" style="width:100%;margin-top:10px" onclick="login()">Ouvrir Vinted</button></div>`;btn.classList.add('hide')}
+function doLogout(){window.__shop=null;window.onVintedLogout=()=>{toast('Compte Vinted déconnecté');if(window.FliprApp&&A.goAuto){}setTimeout(()=>{go('account')},300)};A.vintedLogout()}
 async function importKey2(btn){btn.disabled=true;btn.innerHTML='<span class="spin" style="border-color:#fff;border-right-color:transparent"></span>';try{await N('importAiKey');toast('Clé IA récupérée')}catch(e){toast(e.message)}account()}
 if(A){A.setAutoMode(true);A.vintedInit()}go('search');
 </script></body></html>
