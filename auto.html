@@ -1,4 +1,4 @@
-<!doctype html><!--flipr-ui 1.24.0--><html lang="fr"><head><meta charset="utf-8">
+<!doctype html><!--flipr-ui 1.24.1--><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Flipr</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--line:#e7e9ee;--line2:#f0f2f5;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--brand:#0d7c86;--brand-50:#e8f5f6;--green:#15803d;--red:#dc2626;--amber:#b45309;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
@@ -201,24 +201,26 @@ Classe chaque annonce numérotée :
 Réponds uniquement en JSON : {"identiques":[numéros],"proches":[numéros]}</script>
 <script type="text/plain" id="js-inbox">
 async () => {
-  const r = await fetch('/api/v2/inbox?page=1&per_page=20', { headers: { 'Accept': 'application/json' } });
+  const r = await fetch('https://api.vinted.fr/messaging/main/inbox', { credentials: 'include', headers: { 'Accept': 'application/json' } });
   if (r.status === 401 || r.status === 403) throw new Error('Connecte ton Vinted dans l\'onglet Compte pour lire les messages.');
   if (r.status !== 200) throw new Error('Vinted a répondu ' + r.status);
-  const j = await r.json();
-  return (j.conversations || []).map(c => { const u = c.opposite_user || {}; const ip = (c.item_photos && c.item_photos[0]) || {};
-    return { id: String(c.id), user: u.login || '', photo: ip.url || (u.photo && u.photo.url) || '', text: c.description || '', unread: !!c.unread, ts: c.updated_at ? Date.parse(c.updated_at) : 0 }; });
+  const j = await r.json(); const first = (j.conversations || [])[0];
+  if (first && first.id == null) throw new Error('Format inattendu : ' + Object.keys(first).slice(0, 12).join(', '));
+  return (j.conversations || []).slice(0, 20).map(c => { const u = c.opposite_user || {}; const ip = (c.item_photos && c.item_photos[0]) || {};
+    return { id: String(c.id), user: u.login || c.title || '', photo: ip.url || (u.photo && u.photo.url) || '', text: c.description || c.subtitle || '', unread: !!(c.unread || c.is_unread), ts: c.updated_at ? Date.parse(c.updated_at) || 0 : 0 }; });
 }
 </script>
 <script type="text/plain" id="js-conv">
 async ([id, me]) => {
-  const r = await fetch('/api/v2/conversations/' + id, { headers: { 'Accept': 'application/json' } });
+  const r = await fetch('https://api.vinted.fr/messaging/main/conversations/' + id, { credentials: 'include', headers: { 'Accept': 'application/json' } });
   if (r.status !== 200) throw new Error('Conversation indisponible (' + r.status + ')');
   const j = await r.json(); const c = j.conversation || j; const t = c.transaction || {};
   const num = (v) => { if (v == null) return null; if (typeof v === 'object') v = v.amount; const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
   const msgs = (c.messages || []).map(m => { const e = m.entity || {};
     return { mine: String(e.user_id) === String(me), type: m.entity_type || '', body: e.body || e.title || e.subtitle || '', price: num(e.price) || (e.price_label || ''), ts: m.created_at_ts ? Date.parse(m.created_at_ts) || 0 : 0 }; })
     .filter(m => m.body || m.price);
-  return { id: String(c.id || id), user: (c.opposite_user && c.opposite_user.login) || '', title: t.item_title || c.subtitle || '', price: num(t.item_price) || num(t.offer && t.offer.original_price) || num(t.offer && t.offer.price) || null, msgs };
+  const dbg = msgs.length ? '' : Object.keys(c).slice(0, 14).join(', ') + ((c.messages || [])[0] ? ' | ' + Object.keys(c.messages[0]).join(', ') + ' | ' + Object.keys(c.messages[0].entity || {}).slice(0, 10).join(', ') : '');
+  return { dbg, id: String(c.id || id), user: (c.opposite_user && c.opposite_user.login) || '', title: t.item_title || c.subtitle || '', price: num(t.item_price) || num(t.offer && t.offer.original_price) || num(t.offer && t.offer.price) || null, msgs };
 }
 </script>
 <script type="text/plain" id="js-msgfill">
@@ -481,7 +483,7 @@ async function openConv(id){sheet('Conversation','<div class="wrap"><div class="
  try{const c=await V('js-conv',[id,myUid()]);if(!$('sheetR'))return;window.__conv=c;const th=LS('offerMin',80);
   $('sheetBody').innerHTML=`<div class="wrap"><button class="back" onclick="openInbox()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Messages</button>
    <h1 style="font-size:18px">${esc(c.user||'Acheteur')}</h1><p class="small muted">${esc(c.title||'')}${c.price?' · affiché '+eur(c.price):''}</p>
-   <div class="panel">${c.msgs.slice(-12).map(m=>`<div style="display:flex;justify-content:${m.mine?'flex-end':'flex-start'};margin:6px 0"><div style="max-width:84%;padding:9px 12px;border-radius:14px;background:${m.mine?'var(--brand)':'var(--line2)'};color:${m.mine?'#fff':'inherit'};font-size:14px;white-space:pre-wrap">${/offer/i.test(m.type)?`<b>Offre${m.price?' : '+esc(typeof m.price==='number'?eur(m.price):m.price):''}</b>${m.body?'<br>':''}`:''}${esc(m.body)}</div></div>`).join('')||'<p class="muted small">Aucun message lisible.</p>'}</div>
+   <div class="panel">${c.msgs.slice(-12).map(m=>`<div style="display:flex;justify-content:${m.mine?'flex-end':'flex-start'};margin:6px 0"><div style="max-width:84%;padding:9px 12px;border-radius:14px;background:${m.mine?'var(--brand)':'var(--line2)'};color:${m.mine?'#fff':'inherit'};font-size:14px;white-space:pre-wrap">${/offer/i.test(m.type)?`<b>Offre${m.price?' : '+esc(typeof m.price==='number'?eur(m.price):m.price):''}</b>${m.body?'<br>':''}`:''}${esc(m.body)}</div></div>`).join('')||`<p class="muted small">Aucun message lisible.${c.dbg?' Détail technique à transmettre : '+esc(c.dbg):''}</p>`}</div>
    <div class="panel"><b>Réponse proposée par l'IA</b>
     <div class="small muted" style="margin-top:6px">Je n'accepte pas moins de <select id="ofMin" onchange="LW('offerMin',+this.value)" style="border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:#fff">${[60,70,75,80,85,90,95].map(v=>`<option value="${v}" ${v===th?'selected':''}>${v} %</option>`).join('')}</select> du prix affiché.</div>
     <button class="btn pri" id="rpGo" style="width:100%;margin-top:10px" onclick="aiReply()">Proposer une réponse</button><div id="rpOut"></div></div>
