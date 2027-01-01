@@ -1,4 +1,4 @@
-<!doctype html><!--flipr-ui 1.23.0--><html lang="fr"><head><meta charset="utf-8">
+<!doctype html><!--flipr-ui 1.24.0--><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Flipr</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--line:#e7e9ee;--line2:#f0f2f5;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--brand:#0d7c86;--brand-50:#e8f5f6;--green:#15803d;--red:#dc2626;--amber:#b45309;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
@@ -199,6 +199,48 @@ Classe chaque annonce numérotée :
 - "proches" : même type d'objet, même gamme de qualité, matière et style comparables, au point qu'un acheteur hésiterait réellement entre les deux.
 Écarte tout le reste : design ou motif différent, qualité visiblement inférieure ou supérieure (exemple : un tapis fin d'entrée de gamme face à un tapis épais de marque), autre matière, autre format ou contenance, lot au lieu d'un article seul, accessoire, simple ressemblance de nom. En cas de doute, écarte.
 Réponds uniquement en JSON : {"identiques":[numéros],"proches":[numéros]}</script>
+<script type="text/plain" id="js-inbox">
+async () => {
+  const r = await fetch('/api/v2/inbox?page=1&per_page=20', { headers: { 'Accept': 'application/json' } });
+  if (r.status === 401 || r.status === 403) throw new Error('Connecte ton Vinted dans l\'onglet Compte pour lire les messages.');
+  if (r.status !== 200) throw new Error('Vinted a répondu ' + r.status);
+  const j = await r.json();
+  return (j.conversations || []).map(c => { const u = c.opposite_user || {}; const ip = (c.item_photos && c.item_photos[0]) || {};
+    return { id: String(c.id), user: u.login || '', photo: ip.url || (u.photo && u.photo.url) || '', text: c.description || '', unread: !!c.unread, ts: c.updated_at ? Date.parse(c.updated_at) : 0 }; });
+}
+</script>
+<script type="text/plain" id="js-conv">
+async ([id, me]) => {
+  const r = await fetch('/api/v2/conversations/' + id, { headers: { 'Accept': 'application/json' } });
+  if (r.status !== 200) throw new Error('Conversation indisponible (' + r.status + ')');
+  const j = await r.json(); const c = j.conversation || j; const t = c.transaction || {};
+  const num = (v) => { if (v == null) return null; if (typeof v === 'object') v = v.amount; const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+  const msgs = (c.messages || []).map(m => { const e = m.entity || {};
+    return { mine: String(e.user_id) === String(me), type: m.entity_type || '', body: e.body || e.title || e.subtitle || '', price: num(e.price) || (e.price_label || ''), ts: m.created_at_ts ? Date.parse(m.created_at_ts) || 0 : 0 }; })
+    .filter(m => m.body || m.price);
+  return { id: String(c.id || id), user: (c.opposite_user && c.opposite_user.login) || '', title: t.item_title || c.subtitle || '', price: num(t.item_price) || num(t.offer && t.offer.original_price) || num(t.offer && t.offer.price) || null, msgs };
+}
+</script>
+<script type="text/plain" id="js-msgfill">
+async ([text]) => {
+  const wait = (ms) => new Promise(r => setTimeout(r, ms)); let a = null;
+  for (let i = 0; i < 30 && !a; i++) { a = document.querySelector('[data-testid*="composer"] textarea, textarea[name="message"], textarea[placeholder], textarea'); if (!a) await wait(500); }
+  if (!a) return { ok: false };
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(a, text);
+  a.dispatchEvent(new Event('input', { bubbles: true })); a.dispatchEvent(new Event('change', { bubbles: true })); a.focus(); a.scrollIntoView({ block: 'center' });
+  return { ok: true };
+}
+</script>
+<script type="text/plain" id="ai-reply">Tu aides une vendeuse particulière sur Vinted France à répondre à un acheteur. Tu proposes une réponse, c'est elle qui décide de l'envoyer.
+Article : {titre}
+Prix affiché : {prix}
+Règle de la vendeuse : elle n'accepte pas moins de {seuil} % du prix affiché{plancher}.
+Conversation (du plus ancien au plus récent) :
+{conv}
+
+Rédige la réponse au dernier message de l'acheteur.
+Règles : français, tutoiement, ton aimable et bref (1 à 3 phrases), pas de majuscules criardes, au plus un émoji. Si l'offre est sous le minimum : refuse poliment et propose le prix minimum ou un prix entre les deux, jamais en dessous. Si l'offre est acceptable : accepte. Si c'est une question sur l'article et que la réponse n'est pas dans la conversation ni dans le titre, n'invente rien : dis que tu vérifies. Ne jamais proposer de payer ou d'échanger en dehors de Vinted.
+Réponds uniquement en JSON : {"resume":"ce que veut l'acheteur, en une phrase","conseil":"accepter" ou "contre-proposer" ou "refuser" ou "répondre","prix":nombre ou null,"reponse":"le message à envoyer"}</script>
 <script type="text/plain" id="js-tree">
 async () => {
   const r = await fetch('/catalog', { headers: { 'RSC': '1' } });
@@ -326,7 +368,7 @@ function spark(h){const v=h.map(x=>x.med).filter(x=>x!=null);if(v.length<2)retur
 let BUSY=false;
 async function refreshAll(auto){if(BUSY)return;BUSY=true;const st=t=>{if($('rfSt'))$('rfSt').innerHTML='<span class="spin"></span> &nbsp;'+t};
  try{const T=tracks();for(const t of T){st('Produit « '+esc(t.q)+' »…');try{recordTrack(t,await V('js-search',[t.q]),!auto)}catch(e){}LW('tracks',T)}
-  if(logged()){const C=comps();for(const c of C){st('Vendeur '+esc(c.login||'')+'…');try{await compRead(c)}catch(e){}}LW('comps',C);st('Ta boutique…');try{saveShopSum(await V('js-shop',[myUid()]))}catch(e){}}
+  if(logged()){st('Messages…');try{await inboxRead()}catch(e){}const C=comps();for(const c of C){st('Vendeur '+esc(c.login||'')+'…');try{await compRead(c)}catch(e){}}LW('comps',C);st('Ta boutique…');try{saveShopSum(await V('js-shop',[myUid()]))}catch(e){}}
   LW('lastRefresh',Date.now())}finally{BUSY=false}if(page==='search'&&!window.__res)homeSearch()}
 function homeSearch(){VIEW='home';hl('search');const H=LS('hist',[]),T=tracks(),C=comps(),E=LS('events',[]),sh=LS('shopsum',null),lr=LS('lastRefresh',0);const ok=logged();const mine=sh&&sh.uid===myUid()?sh:null;
  const news=C.reduce((a,c)=>a+(c.news||0),0),det=T.reduce((a,t)=>a+(t.sold||0),0);
@@ -335,6 +377,7 @@ function homeSearch(){VIEW='home';hl('search');const H=LS('hist',[]),T=tracks(),
   <div class="tiles"><div class="tile" onclick="go('shop')"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><div class="n">${mine?mine.n:'–'}</div><div class="l">Ma boutique</div><div class="h">${mine?(mine.sold??'–')+' ventes · ♥ '+mine.favs:ok?'à relever':'non connectée'}</div></div>
    <div class="tile" onclick="go('comp')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="m16 11 2 2 4-4"/></svg><div class="n">${C.length}</div><div class="l">Concurrents</div><div class="h">${C.length?(news?news+' nouveauté'+(news>1?'s':''):'rien de nouveau'):'aucun suivi'}</div></div>
    <div class="tile" onclick="$('trkBox')&&$('trkBox').scrollIntoView({behavior:'smooth'})"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg><div class="n">${T.length}</div><div class="l">Produits suivis</div><div class="h">${T.length?det+' vente'+(det>1?'s':'')+' détectée'+(det>1?'s':''):'aucun suivi'}</div></div></div>
+  ${ok?`<div class="panel" style="margin-top:10px" onclick="openInbox()"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;align-items:center;gap:12px;min-width:0"><svg viewBox="0 0 24 24" style="color:var(--brand);width:24px;height:24px"><path d="M4 5h16v11H9l-5 4z"/></svg><div style="min-width:0"><b>Messages</b><div class="small muted">${(()=>{const m=LS('msgsum',null);return m&&m.uid===myUid()?(m.n?m.n+' non lu'+(m.n>1?'s':''):'Aucun message non lu')+' · relevé '+ago(m.ts):'Lire les messages et préparer une réponse'})()}</div></div></div>${(()=>{const m=LS('msgsum',null);return m&&m.uid===myUid()&&m.n?`<span class="pill r" style="flex:none">${m.n}</span>`:'<svg viewBox="0 0 24 24" style="width:18px;height:18px;color:var(--ink3)"><path d="m9 6 6 6-6 6"/></svg>'})()}</div></div>`:''}
   ${ok?'':needLogin()}
   <div class="panel" id="trkBox"><div class="sec"><b>Produits suivis</b></div>${T.length?T.map((t,k)=>{const l=t.h[t.h.length-1]||{},f=t.h[0]||{};const pos=l.max>l.min?Math.round((l.med-l.min)/(l.max-l.min)*100):50;const dm=f.med&&l.med&&t.h.length>1?Math.round((l.med-f.med)/f.med*100):0;
     return `<div class="trk"><div class="hd"><div class="t" onclick="$('q').value=this.dataset.q;doSearch()" data-q="${esc(t.q)}">${esc(t.q)}</div>${spark(t.h)}<button class="link" style="margin:0;color:var(--ink3)" onclick="delTrack(${k})" aria-label="Ne plus suivre">✕</button></div>
@@ -345,7 +388,7 @@ function homeSearch(){VIEW='home';hl('search');const H=LS('hist',[]),T=tracks(),
   <div class="panel"><div class="sec"><b>Alertes</b>${E.length?'<button class="link" style="margin:0" onclick="LW(\'events\',[]);homeSearch()">Tout effacer</button>':''}</div>${E.length?E.slice(0,10).map(e=>`<div class="evt">${esc(e.txt)}<small>${ago(e.ts)}</small></div>`).join(''):'<p class="small muted">Ventes, baisses de prix et nouveautés apparaîtront ici à chaque relevé.</p>'}</div>
   ${H.length?`<div class="panel"><div class="sec"><b>Dernières recherches</b><button class="link" style="margin:0" onclick="delHist()">Tout effacer</button></div>${H.map((h,k)=>`<div class="hist"><div class="b" onclick="$('q').value=this.dataset.q;$('qx').classList.remove('hide');doSearch()" data-q="${esc(h.q)}"><div class="t">${esc(h.q)}</div><div class="small muted">${h.n} annonces · médiane ${eur0(h.med)}</div></div><button aria-label="Supprimer" onclick="delHist(${k})"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>`:''}
   <p class="small muted" style="text-align:center;margin-top:14px">Les relevés se font quand Flipr est ouvert. Les ventes détectées sont une estimation : une annonce disparue a été vendue ou retirée.</p>`;
- if((T.length||C.length)&&!BUSY&&Date.now()-lr>6*3600000)refreshAll(true)}
+ if((T.length||C.length)&&!BUSY&&Date.now()-lr>6*3600000)refreshAll(true);else if(ok&&!BUSY&&Date.now()-((LS('msgsum',null)||{}).ts||0)>10*60000){BUSY=true;inboxRead().catch(()=>{LW('msgsum',{n:0,ts:Date.now(),uid:'?'})}).then(()=>{BUSY=false;if(page==='search'&&VIEW==='home'&&!$('sheetR'))homeSearch()})}}
 const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/raouda|rawda|rauda/g,'rawdah');
 let MODE='exact',SORT='fav';
 async function doSearch(ph){const q=$('q').value.trim();if(!q&&!CAT)return;nav();if(q)$('qx').classList.remove('hide');if(page!=='search')go('search');
@@ -427,6 +470,35 @@ function auditSee(id){const i=(window.__shop||[]).find(x=>x.id===id);const R=LS(
 function quickPrice(id,price){if(!logged()){toast('Connecte d\'abord ton Vinted (onglet Compte)');return}window.__pub={title:null,desc:null,price,photos:[],done:false,mode:'text'};A.vintedOpen('https://www.vinted.fr/items/'+id+'/edit')}
 /* ----- appels natifs (IA, images) ----- */
 function N(fn,...args){return new Promise((ok,no)=>{const id='n'+(++SEQ);PEND[id]={ok,no,t:setTimeout(()=>{delete PEND[id];no(new Error('Pas de réponse.'))},130000)};A[fn](id,...args)})}
+/* ----- messages Vinted : lecture, alerte, réponse proposée par l'IA ----- */
+async function inboxRead(){const L=await V('js-inbox',[]);const seen=new Set(LS('msgseen',[]));const first=!localStorage.getItem('msgseen');L.filter(c=>c.unread&&!seen.has(c.id+'|'+c.ts)).forEach(c=>{if(!first)addEvent('Nouveau message de '+(c.user||'un acheteur')+' : '+String(c.text).slice(0,60))});
+ LW('msgseen',L.filter(c=>c.unread).map(c=>c.id+'|'+c.ts));LW('msgsum',{n:L.filter(c=>c.unread).length,ts:Date.now(),uid:myUid()});return L}
+async function openInbox(){if(!logged()){toast('Connecte d\'abord ton Vinted (onglet Compte)');go('account');return}
+ sheet('Messages','<div class="wrap"><div class="panel" style="text-align:center"><span class="spin"></span> &nbsp;Lecture des messages…</div></div>');
+ try{const L=await inboxRead();if(!$('sheetR'))return;$('sheetBody').innerHTML=`<div class="wrap"><p class="small muted">Les 20 dernières conversations de ton Vinted. L'IA propose une réponse, c'est toi qui l'envoies.</p><div class="panel" style="padding:4px 14px">${L.length?L.map(c=>`<div class="row" onclick="openConv('${esc(c.id)}')">${c.photo?`<img loading="lazy" src="${esc(c.photo)}">`:''}<div class="b"><div style="display:flex;justify-content:space-between;gap:8px"><b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.user||'Acheteur')}</b>${c.unread?'<span class="pill r" style="flex:none">Non lu</span>':''}</div><div class="small ${c.unread?'':'muted'}" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden${c.unread?';font-weight:600':''}">${esc(c.text)}</div><div class="small muted">${ago(c.ts)}</div></div></div>`).join(''):'<p class="muted" style="padding:12px 0">Aucune conversation.</p>'}</div></div>`}
+ catch(e){if($('sheetR'))$('sheetBody').innerHTML=`<div class="wrap"><div class="panel"><div class="err">${esc(e.message)}</div><button class="btn" style="width:100%;margin-top:10px" onclick="A.vintedOpen('https://www.vinted.fr/inbox')">Ouvrir les messages dans Vinted</button></div></div>`}}
+async function openConv(id){sheet('Conversation','<div class="wrap"><div class="panel" style="text-align:center"><span class="spin"></span> &nbsp;Chargement…</div></div>');
+ try{const c=await V('js-conv',[id,myUid()]);if(!$('sheetR'))return;window.__conv=c;const th=LS('offerMin',80);
+  $('sheetBody').innerHTML=`<div class="wrap"><button class="back" onclick="openInbox()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Messages</button>
+   <h1 style="font-size:18px">${esc(c.user||'Acheteur')}</h1><p class="small muted">${esc(c.title||'')}${c.price?' · affiché '+eur(c.price):''}</p>
+   <div class="panel">${c.msgs.slice(-12).map(m=>`<div style="display:flex;justify-content:${m.mine?'flex-end':'flex-start'};margin:6px 0"><div style="max-width:84%;padding:9px 12px;border-radius:14px;background:${m.mine?'var(--brand)':'var(--line2)'};color:${m.mine?'#fff':'inherit'};font-size:14px;white-space:pre-wrap">${/offer/i.test(m.type)?`<b>Offre${m.price?' : '+esc(typeof m.price==='number'?eur(m.price):m.price):''}</b>${m.body?'<br>':''}`:''}${esc(m.body)}</div></div>`).join('')||'<p class="muted small">Aucun message lisible.</p>'}</div>
+   <div class="panel"><b>Réponse proposée par l'IA</b>
+    <div class="small muted" style="margin-top:6px">Je n'accepte pas moins de <select id="ofMin" onchange="LW('offerMin',+this.value)" style="border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:#fff">${[60,70,75,80,85,90,95].map(v=>`<option value="${v}" ${v===th?'selected':''}>${v} %</option>`).join('')}</select> du prix affiché.</div>
+    <button class="btn pri" id="rpGo" style="width:100%;margin-top:10px" onclick="aiReply()">Proposer une réponse</button><div id="rpOut"></div></div>
+   <button class="btn" style="width:100%;margin-top:12px" onclick="A.vintedOpen('https://www.vinted.fr/inbox/${esc(c.id)}')">Ouvrir cette conversation dans Vinted</button></div>`}
+ catch(e){if($('sheetR'))$('sheetBody').innerHTML=`<div class="wrap"><div class="panel"><div class="err">${esc(e.message)}</div><button class="btn" style="width:100%;margin-top:10px" onclick="A.vintedOpen('https://www.vinted.fr/inbox/${esc(id)}')">Ouvrir dans Vinted</button></div></div>`}}
+async function aiReply(){const c=window.__conv;if(!c)return;if(!A.hasAiKey()){toast('Récupère d\'abord la clé IA (onglet Compte)');return}const b=$('rpGo');b.disabled=true;b.innerHTML='<span class="spin" style="border-color:#fff;border-right-color:transparent"></span> &nbsp;L\'IA lit la conversation…';
+ try{const th=+$('ofMin').value||80;const conv=c.msgs.slice(-12).map(m=>(m.mine?'Vendeuse':'Acheteur')+' : '+(/offer/i.test(m.type)?'[OFFRE'+(m.price?' '+(typeof m.price==='number'?m.price+' €':m.price):'')+'] ':'')+m.body).join('\n');
+  const txt=$('ai-reply').textContent.replace('{titre}',c.title||'(inconnu)').replace('{prix}',c.price?c.price+' €':'(inconnu)').replace('{seuil}',th).replace('{plancher}',c.price?', soit '+Math.ceil(c.price*th/100)+' € minimum':'').replace('{conv}',conv||'(vide)');
+  const r=aiJson(await N('aiCall',JSON.stringify({model:MODEL(),max_tokens:500,messages:[{role:'user',content:[{type:'text',text:txt}]}]})));window.__reply=r.reponse||'';
+  const lab={accepter:['Accepter','g'],'contre-proposer':['Contre-proposer',''],refuser:['Refuser','r'],'répondre':['Répondre','']}[r.conseil]||['Répondre',''];
+  $('rpOut').innerHTML=`<div style="margin-top:12px"><span class="pill ${lab[1]}">${lab[0]}${r.prix?' · '+eur0(r.prix):''}</span><p class="small muted">${esc(r.resume||'')}</p>
+   <textarea id="rpTxt" class="inp" style="min-height:110px;margin-top:8px" oninput="window.__reply=this.value">${esc(window.__reply)}</textarea>
+   <button class="btn pri" style="width:100%;margin-top:10px" onclick="sendReply()">Placer la réponse dans Vinted</button>
+   <button class="btn" style="width:100%;margin-top:8px" onclick="cp(window.__reply,'Réponse copiée')">Copier seulement</button>
+   <p class="small muted">Flipr ouvre la conversation et écrit la réponse dans la case. Rien n'est envoyé tant que tu n'as pas appuyé sur « Envoyer » dans Vinted. Une offre officielle s'accepte ou se refuse avec les boutons de Vinted.</p></div>`;b.disabled=false;b.textContent='Autre proposition'}
+ catch(e){$('rpOut').innerHTML=`<div class="err small" style="margin-top:10px">${esc(e.message||'Réponse de l\'IA illisible, réessaie.')}</div>`;b.disabled=false;b.textContent='Proposer une réponse'}}
+function sendReply(){const c=window.__conv,t=(window.__reply||'').trim();if(!c||!t)return;A.copy(t);window.__msgFill=t;closeSheet();A.vintedOpen('https://www.vinted.fr/inbox/'+c.id)}
 /* ----- comparaison par photo (IA) ----- */
 const jimg=b=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:b}});
 function rankC(title,L,skipUid,skipId,n){const ws=nrm(title).split(/[^a-z0-9]+/).filter(x=>(x.length>=3||/^\d{2,}$/.test(x))&&!STOP.has(x));const sc=l=>{const t=nrm(l.title);return ws.filter(w=>t.indexOf(w)>=0).length};
@@ -506,7 +578,7 @@ function publish(mode){if(!logged()){toast('Connecte d\'abord ton Vinted (onglet
  if(mode==='photos'){if(!CR.item||!CR.photos.length)return;window.__pub={title:null,desc:null,photos:finalPhotos(),done:false,mode}}
  else{if(!CR.res)return;if(mode!=='new'&&!CR.item)return;window.__pub={title:CR.res.vinted_title,desc:CR.res.vinted_description,photos:mode==='text'?[]:finalPhotos(),done:false,mode}}
  A.vintedOpen(mode==='new'?'https://www.vinted.fr/items/new':'https://www.vinted.fr/items/'+CR.item.id+'/edit')}
-window.__vnav=async()=>{const p=window.__pub;if(!p||p.done)return;p.done=true;await new Promise(r=>setTimeout(r,1500));
+window.__vnav=async()=>{const mf=window.__msgFill;if(mf){window.__msgFill=null;await new Promise(r=>setTimeout(r,1500));try{const r=await V('js-msgfill',[mf]);A.toast(r.ok?'Réponse placée dans le message. Relis, puis envoie.':'Réponse copiée : colle-la dans le message.')}catch(e){A.toast('Réponse copiée : colle-la dans le message.')}return}const p=window.__pub;if(!p||p.done)return;p.done=true;await new Promise(r=>setTimeout(r,1500));
  try{const r=await V('js-fill',[p.title,p.desc,p.photos,p.price||null,p.mode==='both'||p.mode==='photos']);const bits=[];if(r.title&&r.desc)bits.push('titre et description remplis');if(r.price)bits.push('prix rempli');if(r.photos)bits.push(r.photos+' photo'+(r.photos>1?'s':'')+' ajoutée'+(r.photos>1?'s':''));const dup=r.photos&&p.mode!=='new'?(r.removed&&!r.left?' Les anciennes photos ont été retirées.':' Les anciennes photos sont encore là : supprime-les avant d\'enregistrer.'):'';A.toast(bits.length?bits.join(', ').replace(/^./,c=>c.toUpperCase())+'.'+dup+' Vérifie puis enregistre.':'Remplissage automatique impossible sur cette page : fais la modification à la main.')}
  catch(e){A.toast('Remplissage automatique impossible : colle le texte à la main.')}};
 /* ----- concurrents : suivi et nouveautés, stockés dans le téléphone ----- */
