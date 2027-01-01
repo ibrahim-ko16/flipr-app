@@ -1,0 +1,426 @@
+<!doctype html><!--flipr-ui 1.11.0--><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Flipr</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--line:#e7e9ee;--line2:#f0f2f5;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--brand:#0d7c86;--brand-50:#e8f5f6;--green:#15803d;--red:#dc2626;--amber:#b45309;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0}html{overflow-x:hidden;overscroll-behavior-x:none}body{overflow-x:clip;max-width:100vw}img{max-width:100%}.wrap,.panel,.kpi,.card,.row{min-width:0;max-width:100%}.gal{overscroll-behavior-x:contain}
+body{font-family:Inter,Roboto,system-ui,sans-serif;font-size:15px;line-height:1.4;color:var(--ink);background:var(--bg);padding-bottom:calc(86px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{position:sticky;top:0;z-index:5;background:rgba(245,246,248,.92);backdrop-filter:blur(12px);padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.sbox{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 4px 0 14px;height:48px;box-shadow:var(--sh)}.sbox:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(13,124,134,.12)}
+.sbox .cam{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--brand-50);color:var(--brand)}.sbox .cam svg{width:21px;height:21px;color:var(--brand)}
+.sbox svg{color:var(--ink3);width:18px;height:18px}.sbox input{flex:1;border:0;outline:0;font-size:16px;min-width:0;width:0;background:none;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:14.5px;box-shadow:var(--sh);text-decoration:none}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.sm{height:36px;font-size:13px;padding:0 12px;border-radius:10px}
+.top .btn{flex:none;height:48px;width:48px;padding:0;border-radius:14px}
+.wrap{padding:16px 14px}
+h1{font-size:22px;font-weight:700;margin:0 0 2px;letter-spacing:-.4px}.muted{color:var(--ink2)}.small{font-size:13px}p{margin:4px 0 0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;box-shadow:var(--sh)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0 4px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--sh)}.kpi .l{font-size:12.5px;color:var(--ink2)}.kpi .v{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-top:2px}.kpi .h{font-size:11.5px;color:var(--ink3)}
+.kpi.hl{background:linear-gradient(180deg,#ecfdf3,#fff)}.kpi.hl .v{color:var(--green)}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}.kpis.k3 .v{font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 10px;margin-top:14px}
+.card{text-decoration:none;color:inherit;display:block;min-width:0}
+.card .im{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--line2)}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card .fav{position:absolute;right:6px;bottom:6px;background:rgba(255,255,255,.94);border-radius:99px;padding:3px 8px;font-size:12px;font-weight:700;display:flex;gap:4px;align-items:center;box-shadow:var(--sh)}
+.card .fav svg{width:12px;height:12px}
+.card .t{font-weight:600;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .p{font-weight:800;margin-top:2px}
+.link{border:0;background:none;padding:0;color:var(--brand);font-weight:600;font-size:12.5px;margin-top:3px}
+.row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2);text-decoration:none;color:inherit}.row:last-child{border-bottom:0}
+.row img{width:68px;height:88px;border-radius:10px;object-fit:cover;background:var(--line2);flex:none}
+.row .b{flex:1;min-width:0}.row .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;background:var(--line2);border-radius:11px;padding:3px;gap:2px;margin-top:12px}
+.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:9px;font-weight:600;font-size:13px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--brand);box-shadow:var(--sh)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav button{min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;letter-spacing:-.2px;color:var(--ink2);padding:7px 0;white-space:nowrap}
+.nav button svg{margin:5px 0}.nav button.on{color:var(--brand);font-weight:700}
+.nav .fab{color:var(--brand)}.nav .fab svg{width:44px;height:44px;margin:-14px 0 0;padding:11px;background:linear-gradient(135deg,#0d7c86,#14b8a6);color:#fff;border-radius:50%;stroke-width:2.3;box-shadow:0 6px 16px rgba(13,124,134,.38),0 0 0 4px #fff}
+.pill{display:inline-block;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700;background:var(--line2);color:var(--ink2)}
+.pill.g{background:#ecfdf3;color:var(--green)}.pill.r{background:#fef2f2;color:var(--red)}
+.spin{width:20px;height:20px;border:3px solid var(--brand);border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;display:inline-block;vertical-align:middle}@keyframes s{to{transform:rotate(360deg)}}
+.sk{background:linear-gradient(90deg,#eceef2 25%,#f5f6f8 50%,#eceef2 75%);background-size:200% 100%;animation:k 1.2s infinite;border-radius:12px}@keyframes k{to{background-position:-200% 0}}
+.err{color:var(--red);font-weight:600}.hide{display:none}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));background:#0f172a;color:#fff;padding:12px 14px;border-radius:12px;z-index:20;font-weight:500;box-shadow:0 12px 40px rgba(15,23,42,.25)}
+.inp{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:#fff;outline:0}textarea.inp{padding:10px 12px;min-height:84px;line-height:1.5}
+.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom));animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(245,246,248,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);font-weight:700}
+.sheet .bar button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;background:#fff}.gal img{flex:none;width:86%;max-height:62vh;object-fit:cover;scroll-snap-align:center;border-radius:0 0 12px 12px;background:var(--line2)}.gal img:only-child{width:100%}
+.attrs{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:14px}.attrs .k{color:var(--ink2)}.attrs .v{font-weight:600}
+.big{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.lab{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-top:12px}
+</style></head><body>
+<div class="top"><div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+ <input id="q" placeholder="Rechercher sur Vinted" enterkeyhint="search" onkeydown="if(event.key==='Enter'){this.blur();doSearch()}">
+  <label class="cam" aria-label="Rechercher avec une photo"><input type="file" accept="image/*" hidden onchange="photoSearch(this.files[0]);this.value=''"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label></div>
+ <button class="btn pri" onclick="doSearch()" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
+<div class="wrap">
+ <section id="p-search"></section>
+ <section id="p-shop" class="hide"></section>
+ <section id="p-create" class="hide"></section>
+ <section id="p-comp" class="hide"></section>
+ <section id="p-account" class="hide"></section>
+</div>
+<nav class="nav">
+ <button data-p="search" class="on" onclick="go('search')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Rechercher</button>
+ <button data-p="shop" onclick="go('shop')"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Boutique</button>
+ <button data-p="create" class="fab" onclick="go('create')"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Créer</button>
+ <button data-p="comp" onclick="go('comp')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M17 11l2 2 4-4"/></svg>Concurrents</button>
+ <button data-p="account" onclick="go('account')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Compte</button>
+</nav>
+
+<script type="text/plain" id="js-search">
+async ([q]) => {
+  const r = await fetch('/catalog?search_text=' + encodeURIComponent(q), { headers: { 'RSC': '1' } });
+  const txt = await r.text();
+  const key = '"productItem":';
+  if (r.status !== 200 || txt.indexOf(key) < 0) throw new Error('Vinted a répondu ' + r.status);
+  const out = [], seen = new Set();
+  let pos = 0;
+  while ((pos = txt.indexOf(key, pos)) >= 0) {
+    const s = pos + key.length; let d = 0, i = s, inS = false, es = false;
+    for (; i < txt.length; i++) {
+      const c = txt[i];
+      if (inS) { if (es) es = false; else if (c === '\\') es = true; else if (c === '"') inS = false; continue; }
+      if (c === '"') { inS = true; continue; }
+      if (c === '{') d++; else if (c === '}') { d--; if (d === 0) { i++; break; } }
+    }
+    pos = i;
+    let p; try { p = JSON.parse(txt.slice(s, i)); } catch (e) { continue; }
+    if (!p || !p.id || seen.has(p.id)) continue; seen.add(p.id);
+    const amt = (o) => o && o.amount ? parseFloat(o.amount) : null;
+    const box = p.itemBox || {};
+    out.push({ id: String(p.id), title: p.title || '', sub: box.secondLine || '', price: amt(p.price),
+               photo: p.thumbnailUrl || ((p.photos && p.photos[0] && p.photos[0].url) || ''),
+               favs: p.favouriteCount || 0, user_id: p.user && p.user.id ? String(p.user.id) : null });
+  }
+  return out;
+}
+</script>
+<script type="text/plain" id="ai-prompt">
+Tu es expert en vente sur Vinted et en référencement (SEO) e-commerce en France.
+Regarde les photos du produit et les infos du vendeur, puis rédige une annonce qui donne envie et se trouve facilement.
+
+Infos du vendeur (peuvent être vides) :
+{hints}
+
+Règles :
+- Français naturel, sans fautes, ton chaleureux et honnête. N'invente AUCUNE caractéristique que tu ne vois pas ou qu'on ne t'a pas donnée (matière, taille, marque, origine) : si tu n'es pas sûr, ne l'écris pas.
+- Style professionnel : clair, net, précis. Pas de roman, pas de phrases de remplissage, pas de « À vendre », pas de « je vends un » (le vendeur peut en avoir plusieurs), pas de liste d'occasions (Ramadan, Aïd, cadeau…) dans la description : garde-les pour les mots-clés.
+- Garde les noms de produit et de modèle du vendeur : c'est ce que les acheteurs tapent. Le motif « Rawdah » s'écrit toujours « Rawdah » dans le titre et la description (jamais Raouda, Rawda, Rauda), quelle que soit l'orthographe du vendeur ; les autres orthographes vont uniquement dans les mots-clés. Ne décris jamais un motif qui a un nom (pas de « fleuri », « floral », couleurs du motif).
+- Reconnais le motif Rawdah (tissu à fond vert avec arabesques et fleurs crème, bleues et dorées, celui des tapis de la Rawdah de Médine) même si le vendeur ne le nomme pas : écris « couverture Rawdah », jamais « couverture tissu » ou « couverture en tissu ».
+- Coran ou livre dont la couverture Rawdah est fixée au livre (coins métalliques, pas de fermeture éclair, de scratch ni de rabat amovible) : dis-le clairement dans le titre ou la 1re puce, par ex. « Couverture Rawdah intégrée au livre (ce n'est pas une housse ni un protège-Coran) ». C'est l'argument principal.
+- État : reprends celui donné par le vendeur. S'il n'est pas donné et qu'aucune trace d'usage n'est visible, mets « Neuf sans étiquette » (jamais « Très bon état » pour un article qui paraît neuf).
+- Ne décris pas ce que la photo montre déjà ou ce que tout acheteur sait (couleur des pages, marque-page, bordures…). Ne garde que ce qui fait vendre ou ce qui distingue le produit (ex. couverture intégrée au livre et non housse amovible, coins métalliques, édition/imprimeur, provenance, format, état).
+- Titre Vinted : 50 caractères max, sans répétition ni suite de mots-clés. Forme : produit + modèle + 1 détail distinctif + état. Ex. : « Coran Rawdah couverture intégrée – Neuf ».
+- Description Vinted : 400 caractères max au total. 1 phrase d'accroche factuelle, puis 3 ou 4 puces courtes (6 mots max chacune), puis l'état en 1 ligne, puis une dernière ligne de 4 ou 5 autres façons d'écrire ou de chercher CE produit, séparées par « · » (ex. « Coran raouda · rawda · mushaf · Coran Médine »). Vinted n'a pas de hashtags : cette ligne les remplace. Jamais d'occasion (Ramadan, Aïd, cadeau) ni de mot sans rapport. Aucun emoji.
+- Mots-clés : 10 à 15 recherches réelles des acheteurs (synonymes, orthographes courantes, usages, occasions comme Ramadan/Aïd/cadeau si pertinent).
+- Version boutique en ligne (SEO) : meta title 60 car. max, meta description 155 car. max, slug d'URL, description longue structurée (titres courts + paragraphes), 8 à 12 tags.
+
+Réponds UNIQUEMENT par un objet JSON valide :
+{"product": "ce qu'est le produit en 3-6 mots",
+  "brand": "marque si visible ou donnée, sinon \"\"",
+  "condition": "Neuf avec étiquette | Neuf sans étiquette | Très bon état | Bon état | Satisfaisant",
+  "color": "couleurs principales",
+  "category": "catégorie Vinted conseillée (ex : Maison > Décoration)",
+  "query": "recherche Vinted pour trouver les annonces identiques (3-5 mots)",
+  "vinted_title": "...",
+  "vinted_description": "...",
+  "keywords": ["..."],
+  "hashtags": [],
+  "photo_tips": ["conseils concrets pour de meilleures photos de CE produit (3 max)"],
+  "seo": {"meta_title": "...", "meta_description": "...", "slug": "...", "long_description": "...", "tags": ["..."]}}
+</script>
+<script type="text/plain" id="js-fill">
+async ([title, desc, photos, price]) => {
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const find = (sels) => { for (const s of sels) { const e = document.querySelector(s); if (e) return e; } return null; };
+  let t = null, d = null;
+  for (let i = 0; i < 40 && !(t && d); i++) {
+    t = find(['input[name="title"]', 'input#title', '[data-testid*="title"] input', 'input[id*="title" i]']);
+    d = find(['textarea[name="description"]', 'textarea#description', '[data-testid*="description"] textarea', 'textarea[id*="description" i]']);
+    if (!(t && d)) await wait(500);
+  }
+  const set = (el, proto, v) => { const st = Object.getOwnPropertyDescriptor(proto, 'value').set; st.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); el.dispatchEvent(new Event('blur', { bubbles: true })); };
+  const out = { title: false, desc: false, photos: 0 };
+  if (t) { set(t, HTMLInputElement.prototype, title); out.title = true; }
+  if (d) { set(d, HTMLTextAreaElement.prototype, desc); out.desc = true; }
+  if (price) { const pr = find(['input[name="price"]', 'input#price', '[data-testid*="price"] input']); if (pr) { set(pr, HTMLInputElement.prototype, String(price).replace('.', ',')); out.price = true; } }
+  const f = document.querySelector('input[type="file"]');
+  if (f && photos && photos.length) {
+    try {
+      const dt = new DataTransfer();
+      photos.forEach((b64, k) => { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); dt.items.add(new File([u8], 'flipr-' + (k + 1) + '.jpg', { type: 'image/jpeg' })); });
+      f.files = dt.files; f.dispatchEvent(new Event('change', { bubbles: true })); out.photos = photos.length;
+    } catch (e) {}
+  }
+  if (t) t.scrollIntoView({ block: 'center' });
+  return out;
+}
+</script>
+<script type="text/plain" id="ai-photo">Tu aides à retrouver un article sur Vinted France à partir d'une photo.
+Regarde la photo et identifie précisément le produit (marque, modèle, nom exact lisible sur l'objet ou l'emballage, contenance, type d'objet).
+Réponds uniquement en JSON : {"nom":"nom court du produit en français","recherche":"2 à 4 mots que les vendeurs écrivent dans leur titre pour ce produit précis","large":"1 à 2 mots plus généraux si la première recherche ne donne rien"}
+Règles : privilégie le texte lisible sur le produit. Écris « Rawdah » (jamais Raouda). Pas de couleur ni d'adjectif inutile dans "recherche".</script>
+<script type="text/plain" id="ai-pick">La photo montre l'article recherché : « {nom} ».
+Voici des annonces Vinted (numéro : titre · détails · prix). Classe-les :
+- "identiques" : exactement le même produit (même marque, même modèle, même type d'objet) ;
+- "similaires" : même type d'objet et même usage, mais autre marque, modèle ou variante.
+Tout le reste est à écarter : autre type d'objet, accessoire seul, objet qui porte seulement le même nom (exemple : un disque vinyle quand on cherche un parfum). En cas de doute, écarte.
+Réponds uniquement en JSON : {"identiques":[numéros],"similaires":[numéros]}
+
+{liste}</script>
+<script type="text/plain" id="js-item">
+async ([id]) => {
+  const r = await fetch('/items/' + id, { headers: { 'Accept': 'text/html' } });
+  if (r.status === 404 || !r.url.includes('/items/')) return { gone: true };
+  const html = await r.text();
+  if (r.status !== 200 || html.indexOf('data-testid="item-price"') < 0) throw new Error('lecture directe refusee ' + r.status);
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const leaves = (el) => el ? Array.from(el.querySelectorAll('*')).filter(x => !x.children.length)
+                               .map(x => (x.textContent || '').trim()).filter(Boolean) : [];
+  const attr = (n, label) => { const e = doc.querySelector('[data-testid="item-attributes-' + n + '"]'); if (!e) return '';
+                               const t = (e.textContent || '').trim();
+                               return t.startsWith(label) ? t.slice(label.length).trim() : t; };
+  const priceOf = (k) => { const e = doc.querySelector('[data-testid="' + k + '"]'); if (!e) return null;
+                           const m = (e.textContent || '').match(/(\d+(?:[.,]\d{1,2})?)\s*€/); return m ? parseFloat(m[1].replace(',', '.')) : null; };
+  let uid = null, login = '', reviews = null;
+  for (const a of doc.querySelectorAll('a[href*="/member/"]')) {
+    const m = (a.getAttribute('href') || '').match(/\/member\/(\d+)/); if (!m) continue;
+    const L = leaves(a); if (!L.length) continue;
+    uid = m[1]; login = L[0]; const n = L.find(x => /^\d+$/.test(x)); reviews = n ? parseInt(n) : null; break;
+  }
+  let favs = null;
+  for (const e of doc.querySelectorAll('[aria-label]')) {
+    const m = (e.getAttribute('aria-label') || '').match(/favoris par (\d+)/); if (m) { favs = parseInt(m[1]); break; }
+  }
+  const photos = [...new Set(Array.from(doc.querySelectorAll('img[data-testid^="item-photo-"]')).map(i => i.getAttribute('src')).filter(Boolean))];
+  // Résumé : [titre, (taille), état, marque, (Ajouté…)] séparés par « · »
+  const sum = leaves(doc.querySelector('[data-testid="item-page-summary-plugin"]')).slice(1)
+                .flatMap(x => x.split('·')).map(x => x.trim()).filter(x => x && !x.startsWith('Ajouté'));
+  let sSize = '', sCond = '', sBrand = '';
+  if (sum.length >= 3) { [sSize, sCond, sBrand] = sum.slice(-3); } else if (sum.length === 2) { [sCond, sBrand] = sum; }
+  const brand = sBrand;
+  const h1 = doc.querySelector('h1');
+  const d = doc.querySelector('[itemprop="description"]');
+  return { title: h1 ? h1.textContent.trim() : '', price: priceOf('item-price'), price_incl: priceOf('total-combined-price'),
+           brand, condition: attr('status', 'État') || sCond, color: attr('color', 'Couleur'),
+           size: attr('size', 'Taille') || sSize,
+           added: attr('upload_date', 'Ajouté'), favs, photos: photos.slice(0, 6),
+           seller: { user_id: uid, login, reviews }, description: d ? d.textContent.trim().slice(0, 800) : '',
+           url: 'https://www.vinted.fr/items/' + id };
+}
+</script>
+<script type="text/plain" id="js-shop">
+async ([uid]) => {
+  const j = async (u) => { const r = await fetch(u, { headers: { 'Accept': 'application/json' } }); if (!r.ok) throw new Error('Vinted a répondu ' + r.status); return r.json(); };
+  const u = (await j('/api/v2/users/' + uid)).user || {};
+  const items = []; let page = 1;
+  while (page <= 3) {
+    const w = await j('/api/v2/wardrobe/' + uid + '/items?page=' + page + '&per_page=96&order=relevance');
+    for (const it of (w.items || [])) {
+      if (it.is_draft || it.is_hidden) continue;
+      const pr = it.price; items.push({ id: String(it.id), title: it.title || '', price: pr && pr.amount ? parseFloat(pr.amount) : parseFloat(pr || 0),
+        favs: it.favourite_count || 0, views: it.view_count || 0, desc: it.description || '', photos: (it.photos || []).map(p => p.url).filter(Boolean), photo: (it.photo && it.photo.url) || (it.photos && it.photos[0] && it.photos[0].url) || '' });
+    }
+    const pg = w.pagination || {}; if (!pg.total_pages || page >= pg.total_pages) break; page++;
+  }
+  return { login: u.login || '', sold: u.given_item_count, reviews: u.feedback_count, rating: u.feedback_reputation, items };
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);const A=window.FliprApp;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>v==null?'–':(Math.round(v*100)/100).toFixed(2).replace('.',',')+' €';const eur0=v=>v==null?'–':Math.round(v)+' €';
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
+/* ----- pont vers Vinted : les lectures partent du téléphone, avec la session de l'utilisateur ----- */
+const PEND={};let SEQ=0;
+window.__vres=(id,json)=>{const p=PEND[id];if(!p)return;delete PEND[id];clearTimeout(p.t);let r;try{r=JSON.parse(json)}catch(e){p.no(new Error('réponse illisible'));return}r.ok?p.ok(r.data):p.no(new Error(r.error||'erreur'))};
+async function V(scriptId,args){if(!A)throw new Error("Ouvre Flipr depuis l'appli Android.");
+ for(let i=0;i<40&&!A.vintedReady();i++)await new Promise(r=>setTimeout(r,250));
+ if(!A.vintedReady())throw new Error('Vinted ne se charge pas : vérifie ta connexion internet.');
+ const last=+localStorage.getItem('v_last')||0;const wait=1200-(Date.now()-last);if(wait>0)await new Promise(r=>setTimeout(r,wait));localStorage.setItem('v_last',Date.now());
+ return new Promise((ok,no)=>{const id='r'+(++SEQ);PEND[id]={ok,no,t:setTimeout(()=>{delete PEND[id];no(new Error('Vinted met trop de temps à répondre.'))},30000)};
+  A.vintedRun(id,'('+$(scriptId).textContent+')('+JSON.stringify(args)+')')})}
+const myUid=()=>{const u=A?A.vintedUserId():'';return /^\d+$/.test(u)?u:''};const logged=()=>!!myUid();
+function login(){A.vintedOpen('')}
+window.__vclosed=()=>{go(page)};
+/* ----- navigation ----- */
+let page='search';
+function go(p){page=p;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));['search','shop','create','comp','account'].forEach(k=>$('p-'+k).classList.toggle('hide',k!==p));
+ if(p==='search'&&!window.__res)homeSearch();if(p==='shop')loadShop();if(p==='create')paintCreate();if(p==='comp')loadComp();if(p==='account')account();scrollTo(0,0)}
+function needLogin(where){return `<div class="panel" style="text-align:center;padding:26px 16px"><h1>Connecte ton Vinted</h1><p class="muted">Le site de Vinted va s'ouvrir : appuie sur « S'inscrire | Se connecter », connecte-toi, puis appuie sur « Revenir à Flipr » en haut. Flipr ne voit jamais ton mot de passe.</p><button class="btn pri" style="width:100%" onclick="login()">Se connecter à Vinted</button><p class="small muted">Utilise ton e-mail et ton mot de passe Vinted (la connexion « Google » peut être refusée dans une appli).</p></div>`}
+/* ----- recherche ----- */
+function homeSearch(){const H=JSON.parse(localStorage.getItem('hist')||'[]');
+ $('p-search').innerHTML=`<h1>Rechercher</h1><p class="muted">Tape le nom d'un article, ou touche l'appareil photo en haut pour chercher à partir d'une photo.</p>${logged()?'':needLogin()}
+  ${H.length?`<div class="panel"><b>Dernières recherches</b>${H.map(h=>`<div class="row" onclick="$('q').value='${esc(h.q)}';doSearch()"><div class="b"><div class="t">${esc(h.q)}</div><div class="small muted">${h.n} annonces · médiane ${eur0(h.med)}</div></div></div>`).join('')}</div>`:''}`}
+const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/raouda|rawda|rauda/g,'rawdah');
+let MODE='exact',SORT='fav';
+async function doSearch(ph){const q=$('q').value.trim();if(!q)return;if(page!=='search')go('search');
+ $('p-search').innerHTML=`<div class="sk" style="height:26px;width:55%"></div><div class="kpis">${'<div class="sk" style="height:72px"></div>'.repeat(4)}</div><div class="grid">${'<div><div class="sk" style="aspect-ratio:3/4"></div><div class="sk" style="height:12px;width:70%;margin-top:8px"></div></div>'.repeat(6)}</div>`;
+ try{const t=Date.now();const L=await V('js-search',[q]);window.__res={q,L,ms:Date.now()-t,ph:ph&&ph.b64?ph:null};
+  const P=L.map(l=>l.price).filter(x=>x>0).sort((a,b)=>a-b);const med=P.length?P[Math.floor(P.length/2)]:null;
+  const H=JSON.parse(localStorage.getItem('hist')||'[]').filter(h=>h.q!==q);H.unshift({q,n:L.length,med,ts:Date.now()});localStorage.setItem('hist',JSON.stringify(H.slice(0,12)));
+  paint();return L}catch(e){$('p-search').innerHTML=`<div class="panel"><div class="err">${esc(e.message)}</div><p class="small muted">Si Vinted demande une vérification, ouvre « Compte » puis « Ouvrir Vinted » et valide-la toi-même.</p><button class="btn" onclick="doSearch()">Réessayer</button></div>`}}
+function paint(){const {q,L,ms}=window.__res;const ws=nrm(q).split(/[^a-z0-9]+/).filter(w=>w.length>=2);
+ const ph=window.__res.ph;if(ph&&ph.same&&MODE==='sim'){}else if(MODE==='sim')MODE='exact';
+ let S=ph&&ph.same?(MODE==='exact'?L.filter(l=>ph.same.has(l.id)):MODE==='sim'?L.filter(l=>ph.same.has(l.id)||ph.sim.has(l.id)):L):MODE==='exact'?L.filter(l=>{const t=nrm(l.title);return ws.every(w=>new RegExp('(^|[^a-z0-9])'+w+'([^a-z0-9]|$)').test(t))}):L;if(MODE==='exact'&&S.length<3&&!(ph&&ph.same))S=L;
+ const P=S.map(l=>l.price).filter(x=>x>0).sort((a,b)=>a-b);const pc=f=>P.length?P[Math.min(P.length-1,Math.floor(P.length*f))]:null;
+ const R=[...S];if(SORT==='fav')R.sort((a,b)=>b.favs-a.favs);if(SORT==='asc')R.sort((a,b)=>a.price-b.price);if(SORT==='desc')R.sort((a,b)=>b.price-a.price);
+ const H='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.3-8.4C1.1 8.9 2.3 5.5 5.5 5.5c2 0 3.2 1.1 4.5 2.6 1.3-1.5 2.5-2.6 4.5-2.6 3.2 0 4.4 3.4 2.8 6.1C19 15.6 12 20 12 20Z"/></svg>';
+ $('p-search').innerHTML=`${ph?`<div class="panel" style="display:flex;gap:12px;align-items:center;margin-top:0"><img src="data:image/jpeg;base64,${ph.b64}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"><div style="min-width:0"><div class="small muted">Reconnu sur ta photo</div><b>${esc(ph.nom||q)}</b><div class="small muted" id="phState">${ph.same?(ph.same.size+' identique'+(ph.same.size>1?'s':'')+' · '+ph.sim.size+' similaire'+(ph.sim.size>1?'s':'')):ph.err?esc(ph.err):'<span class="spin"></span> L\'IA trie les annonces…'}</div></div></div>`:''}<h1>« ${esc(q)} »</h1><p class="muted small">${S.length} annonces comparées · ${S.reduce((a,l)=>a+l.favs,0)} favoris au total</p>
+  <div class="kpis"><div class="kpi"><div class="l">Le moins cher</div><div class="v">${eur0(P[0])}</div></div><div class="kpi"><div class="l">Prix médian</div><div class="v">${eur0(pc(.5))}</div><div class="h">50 % des annonces en dessous</div></div>
+   <div class="kpi hl"><div class="l">Prix conseillé pour vendre</div><div class="v">${eur0(pc(.5))}</div></div><div class="kpi"><div class="l">Pour vendre vite</div><div class="v">${eur0(pc(.25))}</div></div></div>
+  <div class="seg"><button class="${MODE==='exact'?'on':''}" onclick="MODE='exact';paint()">${ph&&ph.same?'Identiques':'Produit exact'}</button>${ph&&ph.same?`<button class="${MODE==='sim'?'on':''}" onclick="MODE='sim';paint()">+ Similaires</button>`:''}<button class="${MODE==='all'?'on':''}" onclick="MODE='all';paint()">Tout (${L.length})</button></div>
+  <div class="seg"><button class="${SORT==='fav'?'on':''}" onclick="SORT='fav';paint()">Plus aimés</button><button class="${SORT==='asc'?'on':''}" onclick="SORT='asc';paint()">Moins chers</button><button class="${SORT==='desc'?'on':''}" onclick="SORT='desc';paint()">Plus chers</button></div>
+  <div class="grid">${R.map(l=>`<a class="card" onclick="openItem('${esc(l.id)}')"><div class="im"><img loading="lazy" src="${esc(l.photo)}">${l.favs?`<div class="fav">${H}${l.favs}</div>`:''}</div><div class="t">${esc(l.title)}</div><div class="s">${esc(l.sub||'')}&nbsp;</div><div class="p">${eur(l.price)}</div>${l.user_id?`<button class="link" onclick="event.stopPropagation();followUid('${esc(l.user_id)}')">Suivre le vendeur</button>`:''}</a>`).join('')}</div>`}
+/* ----- ma boutique ----- */
+async function loadShop(){const P=$('p-shop');if(!logged()){P.innerHTML=needLogin();return}
+ const uid=myUid();if(!uid){P.innerHTML=`<div class="panel"><div class="err">Compte Vinted non reconnu.</div><button class="btn pri" onclick="login()">Se reconnecter</button></div>`;return}
+ P.innerHTML=`<div class="panel" style="text-align:center"><span class="spin"></span> &nbsp;Lecture de ta boutique…</div>`;
+ try{const S=await V('js-shop',[uid]);const prev=JSON.parse(localStorage.getItem('shop_'+uid)||'null');
+  localStorage.setItem('shop_'+uid,JSON.stringify({ts:Date.now(),favs:Object.fromEntries(S.items.map(i=>[i.id,i.favs])),sold:S.sold}));
+  window.__shop=S.items;const favs=S.items.reduce((a,i)=>a+i.favs,0);const d=i=>prev&&prev.favs&&prev.favs[i.id]!=null?i.favs-prev.favs[i.id]:0;
+  const ds=prev&&prev.sold!=null&&S.sold!=null?S.sold-prev.sold:0;
+  P.innerHTML=`<h1>Ma boutique · ${esc(S.login)}</h1><p class="muted small">Lu à l'instant depuis ce téléphone${prev?' · évolution depuis le dernier passage':''}.</p>
+   <div class="kpis k3"><div class="kpi"><div class="l">En ligne</div><div class="v">${S.items.length}</div></div><div class="kpi"><div class="l">Ventes</div><div class="v">${S.sold??'–'}${ds>0?' <span style="font-size:13px">+'+ds+'</span>':''}</div></div><div class="kpi"><div class="l">Favoris</div><div class="v">${favs}</div></div></div>
+   <div class="panel">${S.items.sort((a,b)=>b.favs-a.favs).map(i=>`<a class="row" onclick="openItem('${esc(i.id)}',true)"><img loading="lazy" src="${esc(i.photo)}"><div class="b"><div class="t">${esc(i.title)}</div><div><b>${eur(i.price)}</b></div><div class="small muted">♥ ${i.favs} ${d(i)>0?`<span class="pill g">+${d(i)}</span>`:''} · ${i.views} vues</div>
+    <button class="btn sm" style="margin-top:6px" onclick="event.stopPropagation();$('q').value=this.dataset.t;doSearch()" data-t="${esc(i.title)}">Comparer les prix</button> <button class="btn sm pri" style="margin-top:6px" onclick="event.stopPropagation();improve(window.__shop.find(x=>x.id==='${esc(i.id)}'))">Améliorer avec l'IA</button></div></a>`).join('')||'<div class="muted">Aucun article en ligne.</div>'}</div>`}
+ catch(e){P.innerHTML=`<div class="panel"><div class="err">${esc(e.message)}</div><button class="btn" onclick="loadShop()">Réessayer</button></div>`}}
+
+/* ----- appels natifs (IA, images) ----- */
+function N(fn,...args){return new Promise((ok,no)=>{const id='n'+(++SEQ);PEND[id]={ok,no,t:setTimeout(()=>{delete PEND[id];no(new Error('Pas de réponse.'))},130000)};A[fn](id,...args)})}
+/* ----- recherche par photo ----- */
+const MODEL=()=>A.aiModel?A.aiModel():atob('Y2xhdWRlLXNvbm5ldC01LTU=');
+function aiJson(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))}
+async function photoSearch(file){if(!file)return;if(!A.hasAiKey()){toast('Récupère d\'abord la clé IA (onglet Compte)');go('account');return}
+ if(page!=='search')go('search');$('p-search').innerHTML='<div class="panel" style="text-align:center;padding:30px 16px"><span class="spin"></span><p style="margin:12px 0 0"><b>L\'IA regarde ta photo…</b></p><p class="small muted">Quelques secondes.</p></div>';
+ try{const raw=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(new Error('Photo illisible'));r.readAsDataURL(file)});
+  const b64=await retouch(raw,1024,false);const img={type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}};
+  const d=aiJson(await N('aiCall',JSON.stringify({model:MODEL(),max_tokens:500,messages:[{role:'user',content:[img,{type:'text',text:$('ai-photo').textContent}]}]})));
+  const ph={b64:await retouch(raw,240,false),nom:d.nom};$('q').value=d.recherche;let L=await doSearch(ph);
+  if((!L||L.length<4)&&d.large){$('q').value=d.large;L=await doSearch(ph)}
+  if(!L||!L.length)return;const T=L.slice(0,80);
+  try{const liste=T.map((l,i)=>(i+1)+' : '+l.title+(l.sub?' · '+l.sub:'')+' · '+l.price+' €').join('\n');
+   const r=aiJson(await N('aiCall',JSON.stringify({model:MODEL(),max_tokens:1500,messages:[{role:'user',content:[img,{type:'text',text:$('ai-pick').textContent.replace('{nom}',d.nom||d.recherche).replace('{liste}',liste)}]}]})));
+   const ids=a=>new Set((a||[]).map(n=>T[n-1]).filter(Boolean).map(l=>l.id));ph.same=ids(r.identiques);ph.sim=ids(r.similaires);if(!ph.same.size&&ph.sim.size)MODE='sim';else MODE='exact'}
+  catch(e){ph.err='Tri par l\'IA impossible, résultats non triés.'}
+  if(window.__res&&window.__res.ph===ph)paint()}
+ catch(e){$('p-search').innerHTML=`<div class="panel"><div class="err">${esc(e.message||'Photo non reconnue')}</div><p class="small muted">Réessaie avec une photo plus nette, de face, où le nom du produit est lisible.</p></div>`}}
+/* ----- créer / améliorer une annonce (IA + photos), tout depuis le téléphone ----- */
+const CR={photos:[],res:null,item:null,busy:false};
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('image illisible'));i.src=src})}
+async function retouch(b64,max,soft){const im=await loadImg('data:image/jpeg;base64,'+b64);const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');
+ if(soft)x.filter='brightness(1.04) contrast(1.06) saturate(1.03)';x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9).split(',')[1]}
+async function addPhotoB64(b64){if(CR.photos.length>=4)return;const p={orig:b64,out:null,keep:false};CR.photos.push(p);paintCreate();try{p.out=await retouch(b64,1600,true)}catch(e){}paintCreate()}
+function pickPhotos(files){[...files].slice(0,4-CR.photos.length).forEach(f=>{const r=new FileReader();r.onload=()=>addPhotoB64(String(r.result).split(',')[1]);r.readAsDataURL(f)})}
+async function improve(i){CR.item=i;CR.photos=[];CR.res=null;go('create');toast('Chargement des photos de ton annonce…');
+ for(const u of (i.photos||[i.photo]).filter(Boolean).slice(0,4)){try{await addPhotoB64(await N('fetchImage',u))}catch(e){}}
+ $('crNotes').value='Améliore mon annonce actuelle. Titre : '+i.title+(i.desc?'\nDescription : '+i.desc:'')}
+function paintCreate(){const P=$('p-create');const notes=($('crNotes')||{}).value||'';const cond=($('crCond')||{}).value||'';const keyOk=A&&A.hasAiKey();
+ P.innerHTML=`<h1>${CR.item?'Améliorer une annonce':'Créer une annonce'}</h1><p class="muted small">Photos retouchées et annonce écrite par l'IA, directement depuis ce téléphone.</p>
+ ${keyOk?'':`<div class="panel" style="background:#fffbeb;border-color:#fcd34d"><b>Clé IA à récupérer une fois</b><p class="small muted">Avec l'ordinateur allumé et Tailscale activé, appuie ici : la clé est copiée dans ce téléphone, sans s'afficher.</p><button class="btn pri" style="width:100%" onclick="importKey(this)">Récupérer la clé depuis l'ordinateur</button></div>`}
+ <div class="panel"><b>1. Photos</b> <span class="small muted">${CR.photos.length}/4 · touche une photo pour choisir avant/après</span>
+  <label class="btn" style="width:100%;margin:10px 0"><input type="file" accept="image/*" multiple hidden onchange="pickPhotos(this.files);this.value=''">Prendre ou choisir des photos</label>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${CR.photos.map((p,k)=>`<div style="position:relative" onclick="togglePhoto(${k})"><img src="data:image/jpeg;base64,${(!p.keep&&p.out)||p.orig}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px"><span class="pill" style="position:absolute;left:3px;bottom:3px;font-size:10px">${p.keep||!p.out?'Originale':'Retouchée'}</span></div>`).join('')}</div>
+  ${CR.photos.length?`<button class="btn sm" style="margin-top:10px" onclick="savePhotos()">Enregistrer les photos dans la galerie</button> <button class="btn sm" style="margin-top:10px" onclick="CR.photos=[];CR.item=null;CR.res=null;paintCreate()">Tout effacer</button>`:''}</div>
+ <div class="panel"><b>2. Infos (facultatif)</b>
+  <select id="crCond" class="btn" style="width:100%;margin-top:10px;justify-content:flex-start"><option value="">État : l'IA choisit</option>${['Neuf avec étiquette','Neuf sans étiquette','Très bon état','Bon état','Satisfaisant'].map(o=>`<option ${o===cond?'selected':''}>${o}</option>`).join('')}</select>
+  <textarea id="crNotes" class="inp" style="margin-top:10px" placeholder="Précisions : sous blister, couverture intégrée au livre, 100 ml…">${esc(notes)}</textarea>
+  <button class="btn pri" style="width:100%;margin-top:10px" id="crGo" onclick="generate()">Générer l'annonce</button></div>
+ <div id="crOut">${CR.res?renderListing():''}</div>`}
+function togglePhoto(k){const p=CR.photos[k];if(!p.out)return;p.keep=!p.keep;paintCreate()}
+const finalPhotos=()=>CR.photos.map(p=>(!p.keep&&p.out)||p.orig);
+function savePhotos(){let ok=0;finalPhotos().forEach((b,k)=>{if(A.saveImage(b,'flipr-'+Date.now()+'-'+(k+1)+'.jpg'))ok++});toast(ok+' photo'+(ok>1?'s':'')+' dans la galerie (album Flipr)')}
+async function importKey(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span>';try{await N('importAiKey');toast('Clé IA récupérée');paintCreate()}catch(e){toast(e.message);btn.disabled=false;btn.textContent='Récupérer la clé depuis l\'ordinateur'}}
+async function generate(){if(CR.busy)return;if(!CR.photos.length){toast('Ajoute au moins une photo');return}if(!A.hasAiKey()){toast('Récupère d\'abord la clé IA');return}
+ CR.busy=true;$('crGo').disabled=true;$('crGo').innerHTML='<span class="spin" style="border-color:#fff;border-right-color:transparent"></span> &nbsp;L\'IA écrit ton annonce…';
+ try{const imgs=[];for(const b of finalPhotos())imgs.push(await retouch(b,1024,false));
+  const hints=[['État',$('crCond').value],['Précisions',$('crNotes').value]].filter(x=>x[1]).map(x=>'- '+x[0]+' : '+x[1]).join('\n')||'- (aucune)';
+  const content=imgs.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d}}));content.push({type:'text',text:$('ai-prompt').textContent.replace('{hints}',hints)});
+  const txt=await N('aiCall',JSON.stringify({model:MODEL(),max_tokens:4096,messages:[{role:'user',content}]}));
+  const a=txt.indexOf('{'),b=txt.lastIndexOf('}');CR.res=JSON.parse(txt.slice(a,b+1));paintCreate();$('crOut').scrollIntoView({behavior:'smooth'})}
+ catch(e){$('crOut').innerHTML=`<div class="panel err">${esc(e.message||'Réponse de l\'IA illisible, réessaie.')}</div>`;$('crGo').disabled=false;$('crGo').textContent='Générer l\'annonce'}
+ CR.busy=false}
+function cp(t,m){A.copy(t);toast(m||'Copié')}
+function renderListing(){const L=CR.res;return `<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><b>Ton annonce</b><button class="btn sm" onclick="generate()">Autre version</button></div>
+  <div class="lab">Titre</div><div style="font-weight:700;font-size:16px">${esc(L.vinted_title)}</div>
+  <div class="lab">Description</div><div style="white-space:pre-wrap;line-height:1.5">${esc(L.vinted_description)}</div>
+  <div class="small muted" style="margin-top:10px">Catégorie conseillée : ${esc(L.category||'–')} · État : ${esc(L.condition||'–')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" onclick="cp(CR.res.vinted_title,'Titre copié')">Copier le titre</button><button class="btn sm" onclick="cp(CR.res.vinted_description,'Description copiée')">Copier la description</button></div>
+  ${CR.item?`<button class="btn pri" style="width:100%;margin-top:12px" onclick="publish()">Mettre à jour sur Vinted</button><p class="small muted">Flipr ouvre ton annonce, remplit le titre, la description et ajoute les photos. Tu vérifies, puis tu appuies sur « Enregistrer » dans Vinted.</p>`:`<p class="small muted">Pour une nouvelle annonce : enregistre les photos, copie le texte, puis « Vendre » dans Vinted.</p>`}</div>`}
+async function publish(){if(!CR.item||!CR.res)return;window.__pub={title:CR.res.vinted_title,desc:CR.res.vinted_description,photos:finalPhotos(),done:false};
+ A.vintedOpen('https://www.vinted.fr/items/'+CR.item.id+'/edit')}
+window.__vnav=async()=>{const p=window.__pub;if(!p||p.done)return;p.done=true;await new Promise(r=>setTimeout(r,1500));
+ try{const r=await V('js-fill',[p.title,p.desc,p.photos,p.price||null]);A.toast(r.title&&r.desc?'Titre et description remplis'+(r.photos?', '+r.photos+' photos ajoutées':'')+'. Vérifie puis enregistre.':'Remplissage automatique impossible sur cette page : colle le texte à la main.')}
+ catch(e){A.toast('Remplissage automatique impossible : colle le texte à la main.')}};
+/* ----- concurrents : suivi et nouveautés, stockés dans le téléphone ----- */
+const comps=()=>JSON.parse(localStorage.getItem('comps')||'[]');
+function addComp(){const v=$('cpIn').value;const m=v.match(/member\/(\d+)/)||v.match(/^\s*(\d{4,})\s*$/);if(!m){toast('Colle le lien du profil Vinted du vendeur');return}
+ const C=comps();if(!C.some(c=>c.uid===m[1])){C.push({uid:m[1],login:''});localStorage.setItem('comps',JSON.stringify(C))}loadComp()}
+function delComp(uid){localStorage.setItem('comps',JSON.stringify(comps().filter(c=>c.uid!==uid)));localStorage.removeItem('comp_'+uid);loadComp()}
+function followUid(uid){const C=comps();if(!C.some(c=>c.uid===uid)){C.push({uid,login:''});localStorage.setItem('comps',JSON.stringify(C));toast('Vendeur suivi')}else toast('Déjà suivi')}
+async function loadComp(){const P=$('p-comp');if(!logged()){P.innerHTML=needLogin();return}const C=comps();
+ P.innerHTML=`<h1>Concurrents</h1><p class="muted small">Flipr compare avec ton dernier passage : ventes, nouveaux articles, baisses de prix.</p>
+  <div class="panel"><div style="display:flex;gap:8px"><input id="cpIn" class="inp" placeholder="Lien du profil Vinted" style="flex:1;min-width:0"><button class="btn pri" onclick="addComp()">Suivre</button></div></div>
+  <div id="cpList">${C.length?'<div class="panel" style="text-align:center"><span class="spin"></span> &nbsp;Relevé en cours…</div>':'<div class="panel muted">Aucun concurrent suivi. Colle le lien d\'un profil Vinted ci-dessus.</div>'}</div>`;
+ let html='';for(const c of C){try{const S=await V('js-shop',[c.uid]);const prev=JSON.parse(localStorage.getItem('comp_'+c.uid)||'null');
+   const now={ts:Date.now(),sold:S.sold,items:Object.fromEntries(S.items.map(i=>[i.id,{t:i.title,p:i.price,f:i.favs,ph:i.photo}]))};localStorage.setItem('comp_'+c.uid,JSON.stringify(now));
+   c.login=S.login;const ev=[];
+   if(prev){const ds=(S.sold||0)-(prev.sold||0);if(ds>0)ev.push(`<span class="pill g">+${ds} vente${ds>1?'s':''}</span>`);
+    for(const i of S.items){const o=prev.items[i.id];if(!o)ev.push(`<div class="small">Nouveau : <b>${esc(i.title)}</b> à ${eur(i.price)}</div>`);else{if(i.price<o.p)ev.push(`<div class="small">Baisse : <b>${esc(i.title)}</b> ${eur(o.p)} → ${eur(i.price)}</div>`);if(i.favs-o.f>=2)ev.push(`<div class="small">♥ +${i.favs-o.f} : <b>${esc(i.title)}</b></div>`)}}
+    for(const id in prev.items)if(!now.items[id])ev.push(`<div class="small">Parti (vendu ou retiré) : <b>${esc(prev.items[id].t)}</b> à ${eur(prev.items[id].p)}</div>`)}
+   const top=[...S.items].sort((a,b)=>b.favs-a.favs).slice(0,3);
+   html+=`<div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(S.login||c.uid)}</b><button class="btn sm" onclick="delComp('${c.uid}')">Ne plus suivre</button></div>
+    <div class="small muted">${S.items.length} articles · ${S.sold??'–'} ventes · ${prev?'depuis '+new Date(prev.ts).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'premier relevé'}</div>
+    <div style="margin:8px 0">${prev?(ev.length?ev.slice(0,12).join(''):'<span class="small muted">Rien de nouveau.</span>'):'<span class="small muted">Les changements s\'afficheront au prochain passage.</span>'}</div>
+    ${top.map(i=>`<a class="row" onclick="openItem('${esc(i.id)}')"><img loading="lazy" src="${esc(i.photo)}"><div class="b"><div class="t">${esc(i.title)}</div><b>${eur(i.price)}</b><div class="small muted">♥ ${i.favs}</div></div></a>`).join('')}</div>`}
+  catch(e){html+=`<div class="panel"><b>${esc(c.login||c.uid)}</b><div class="err small">${esc(e.message)}</div></div>`}
+  if($('cpList'))$('cpList').innerHTML=html+'<div class="small muted" style="text-align:center;padding:8px">…</div>'}
+ localStorage.setItem('comps',JSON.stringify(C));if($('cpList')&&C.length)$('cpList').innerHTML=html}
+
+/* ----- fiche article, dans Flipr ----- */
+function closeSheet(){const s=$('sheet');if(s)s.remove()}
+function sheet(title,html){closeSheet();const d=document.createElement('div');d.id='sheet';d.className='sheet';d.innerHTML=`<div class="bar"><button onclick="closeSheet()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</div></div><div id="sheetBody">${html}</div>`;document.body.appendChild(d)}
+async function openItem(id,mine){const base=(window.__shop||[]).find(x=>x.id===id)||((window.__res||{}).L||[]).find(x=>x.id===id)||{};
+ sheet(base.title||'Annonce',`${base.photo?`<div class="gal"><img src="${esc(base.photo)}"></div>`:''}<div class="wrap"><div class="big">${eur(base.price)}</div><div class="panel" style="text-align:center"><span class="spin"></span> &nbsp;Chargement de la fiche…</div></div>`);
+ try{const d=await V('js-item',[id]);if(!$('sheet'))return;if(d.gone){$('sheetBody').innerHTML='<div class="wrap"><div class="panel">Cette annonce n\'est plus en ligne (vendue ou retirée).</div></div>';return}
+  const s=d.seller||{};const isMine=mine||(s.user_id&&s.user_id===myUid());window.__item={id,title:d.title,desc:d.description,price:d.price,photos:d.photos,photo:(d.photos||[])[0]};
+  const at=[['Marque',d.brand],['Taille',d.size],['État',d.condition],['Couleur',d.color],['Mis en ligne',d.added],['Favoris',d.favs!=null?d.favs+' personne'+(d.favs>1?'s':''):'']].filter(x=>x[1]);
+  $('sheetBody').innerHTML=`<div class="gal">${(d.photos||[]).map(u=>`<img loading="lazy" src="${esc(u)}">`).join('')}</div>
+   <div class="wrap"><div class="big">${eur(d.price)}</div>${d.price_incl?`<div class="small" style="color:var(--brand);font-weight:600">${eur(d.price_incl)} frais acheteur inclus</div>`:''}
+    <h1 style="font-size:18px;margin-top:8px">${esc(d.title)}</h1>
+    <div class="panel"><div class="attrs">${at.map(x=>`<div class="k">${x[0]}</div><div class="v">${esc(x[1])}</div>`).join('')}</div></div>
+    ${d.description?`<div class="panel" style="white-space:pre-wrap;line-height:1.55">${esc(d.description)}</div>`:''}
+    ${isMine?`<div class="panel" style="background:var(--brand-50);border-color:#b7e1e4"><b style="color:var(--brand)">C'est ton article</b>
+      <button class="btn pri" style="width:100%;margin-top:10px" onclick="closeSheet();improve(window.__item)">Améliorer avec l'IA</button>
+      <button class="btn" style="width:100%;margin-top:8px" onclick="editItem()">Modifier le titre, la description, le prix</button></div>`
+    :`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${esc(s.login||'Vendeur')}</b><div class="small muted">${s.reviews!=null?s.reviews+' évaluations':''}</div></div>${s.user_id?`<button class="btn sm pri" onclick="followUid('${esc(s.user_id)}')">Suivre ce vendeur</button>`:''}</div></div>`}
+    <button class="btn" style="width:100%;margin-top:12px" onclick="$('q').value=window.__item.title;closeSheet();doSearch()">Comparer les prix de ce produit</button>
+    <div style="text-align:center;margin-top:14px"><a class="small muted" href="https://www.vinted.fr/items/${esc(id)}">Voir cette annonce dans Vinted</a></div></div>`}
+ catch(e){if($('sheet'))$('sheetBody').querySelector('.panel').innerHTML=`<span class="err">${esc(e.message)}</span>`}}
+function editItem(){const i=window.__item;sheet('Modifier mon annonce',`<div class="wrap"><div class="lab">Titre</div><input id="edT" class="inp" value="${esc(i.title)}">
+  <div class="lab">Description</div><textarea id="edD" class="inp" style="min-height:200px">${esc(i.desc||'')}</textarea>
+  <div class="lab">Prix (€)</div><input id="edP" class="inp" inputmode="decimal" value="${i.price!=null?String(i.price).replace('.',','):''}">
+  <button class="btn pri" style="width:100%;margin-top:14px" onclick="pushEdit()">Mettre à jour sur Vinted</button>
+  <p class="small muted">Flipr ouvre la page de modification de Vinted et remplit tout. Tu vérifies, puis tu appuies sur « Enregistrer ».</p></div>`)}
+function pushEdit(){const i=window.__item;if(!logged()){toast('Connecte d\'abord ton Vinted (onglet Compte)');return}
+ window.__pub={title:$('edT').value.trim(),desc:$('edD').value.trim(),price:parseFloat($('edP').value.replace(',','.'))||null,photos:[],done:false};closeSheet();A.vintedOpen('https://www.vinted.fr/items/'+i.id+'/edit')}
+/* ----- compte ----- */
+function account(){const ok=logged();const key=A&&A.hasAiKey();$('p-account').innerHTML=`<h1>Compte</h1>
+ <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Vinted</b><span class="pill ${ok?'g':'r'}">${ok?'Connecté':'Non connecté'}</span></div>
+  <p class="small muted">${ok?"Ta boutique et tes annonces sont lues et modifiées avec ton compte, depuis ce téléphone.":"La recherche marche sans compte. Pour voir et modifier ta boutique, connecte-toi une fois : le site de Vinted s'ouvre dans Flipr, tu te connectes, puis « Revenir à Flipr »."}</p>
+  <button class="btn ${ok?'':'pri'}" style="width:100%;margin-top:10px" onclick="login()">${ok?'Changer de compte Vinted':'Se connecter à Vinted'}</button></div>
+ <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Clé IA (annonces)</b><span class="pill ${key?'g':'r'}">${key?'Active':'À récupérer'}</span></div>
+  <p class="small muted">${key?"Les annonces sont écrites par l'IA directement depuis ce téléphone.":"À faire une seule fois, avec l'ordinateur allumé et Tailscale activé : la clé est copiée dans ce téléphone sans s'afficher."}</p>
+  ${key?'':`<button class="btn pri" style="width:100%;margin-top:10px" onclick="importKey2(this)">Récupérer la clé depuis l'ordinateur</button>`}</div>
+ <div class="panel"><b>Flipr autonome</b><p class="small muted">Tout part de ce téléphone, sans ordinateur. Version des écrans : ${A&&A.uiVersion?esc(A.uiVersion()):'–'} · mise à jour automatique à chaque ouverture.</p>
+  <button class="btn" style="width:100%;margin-top:10px" onclick="A.setAutoMode(false);location.href='file:///android_asset/index.html'">Passer au mode maison (ordinateur)</button></div>`}
+async function importKey2(btn){btn.disabled=true;btn.innerHTML='<span class="spin" style="border-color:#fff;border-right-color:transparent"></span>';try{await N('importAiKey');toast('Clé IA récupérée')}catch(e){toast(e.message)}account()}
+if(A){A.setAutoMode(true);A.vintedInit()}go('search');
+</script></body></html>
