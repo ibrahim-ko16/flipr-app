@@ -1,4 +1,4 @@
-<!doctype html><!--flipr-ui 1.13.0--><html lang="fr"><head><meta charset="utf-8">
+<!doctype html><!--flipr-ui 1.14.0--><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Flipr</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--line:#e7e9ee;--line2:#f0f2f5;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--brand:#0d7c86;--brand-50:#e8f5f6;--green:#15803d;--red:#dc2626;--amber:#b45309;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
@@ -52,6 +52,7 @@ h1{font-size:22px;font-weight:700;margin:0 0 2px;letter-spacing:-.4px}.muted{col
 .sheet .bar button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;background:#fff}.gal img{flex:none;width:86%;max-height:62vh;object-fit:cover;scroll-snap-align:center;border-radius:0 0 12px 12px;background:var(--line2)}.gal img:only-child{width:100%}
 .attrs{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:14px}.attrs .k{color:var(--ink2)}.attrs .v{font-weight:600}
+.ref{position:sticky;top:69px;z-index:4;display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #b7e1e4;border-radius:14px;padding:8px;margin:-4px 0 14px;box-shadow:0 4px 14px rgba(15,23,42,.10)}.ref img{width:64px;height:84px;object-fit:cover;border-radius:10px;flex:none;background:var(--line2)}.ref .b{flex:1;min-width:0}.ref .t{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ref button{flex:none;width:34px;height:34px;border:0;border-radius:10px;background:var(--line2);display:grid;place-items:center;color:var(--ink2)}.ref button svg{width:16px;height:16px}
 .big{font-size:26px;font-weight:800;letter-spacing:-.5px}
 .lab{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-top:12px}
 </style></head><body>
@@ -271,9 +272,9 @@ function paint(){const {q,L,ms}=window.__res;const ws=nrm(q).split(/[^a-z0-9]+/)
  const ph=window.__res.ph;if(ph&&ph.same&&MODE==='sim'){}else if(MODE==='sim')MODE='exact';
  let S=ph&&ph.same?(MODE==='exact'?L.filter(l=>ph.same.has(l.id)):MODE==='sim'?L.filter(l=>ph.same.has(l.id)||ph.sim.has(l.id)):L):MODE==='exact'?L.filter(l=>{const t=nrm(l.title);return ws.every(w=>new RegExp('(^|[^a-z0-9])'+w+'([^a-z0-9]|$)').test(t))}):L;if(MODE==='exact'&&S.length<3&&!(ph&&ph.same))S=L;
  const P=S.map(l=>l.price).filter(x=>x>0).sort((a,b)=>a-b);const pc=f=>P.length?P[Math.min(P.length-1,Math.floor(P.length*f))]:null;
- const R=[...S];if(SORT==='fav')R.sort((a,b)=>b.favs-a.favs);if(SORT==='asc')R.sort((a,b)=>a.price-b.price);if(SORT==='desc')R.sort((a,b)=>b.price-a.price);
+ const R=S.filter(l=>!REF||l.id!==REF.id);if(SORT==='fav')R.sort((a,b)=>b.favs-a.favs);if(SORT==='asc')R.sort((a,b)=>a.price-b.price);if(SORT==='desc')R.sort((a,b)=>b.price-a.price);
  const H='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.3-8.4C1.1 8.9 2.3 5.5 5.5 5.5c2 0 3.2 1.1 4.5 2.6 1.3-1.5 2.5-2.6 4.5-2.6 3.2 0 4.4 3.4 2.8 6.1C19 15.6 12 20 12 20Z"/></svg>';
- $('p-search').innerHTML=`${ph?`<div class="panel" style="display:flex;gap:12px;align-items:center;margin-top:0"><img src="data:image/jpeg;base64,${ph.b64}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"><div style="min-width:0"><div class="small muted">Reconnu sur ta photo</div><b>${esc(ph.nom||q)}</b><div class="small muted" id="phState">${ph.same?(ph.same.size+' identique'+(ph.same.size>1?'s':'')+' · '+ph.sim.size+' similaire'+(ph.sim.size>1?'s':'')):ph.err?esc(ph.err):'<span class="spin"></span> L\'IA trie les annonces…'}</div></div></div>`:''}<h1>« ${esc(q)} »</h1><p class="muted small">${S.length} annonces comparées · ${S.reduce((a,l)=>a+l.favs,0)} favoris au total</p>
+ $('p-search').innerHTML=`${refBar(P)}${ph?`<div class="panel" style="display:flex;gap:12px;align-items:center;margin-top:0"><img src="data:image/jpeg;base64,${ph.b64}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"><div style="min-width:0"><div class="small muted">Reconnu sur ta photo</div><b>${esc(ph.nom||q)}</b><div class="small muted" id="phState">${ph.same?(ph.same.size+' identique'+(ph.same.size>1?'s':'')+' · '+ph.sim.size+' similaire'+(ph.sim.size>1?'s':'')):ph.err?esc(ph.err):'<span class="spin"></span> L\'IA trie les annonces…'}</div></div></div>`:''}<h1>« ${esc(q)} »</h1><p class="muted small">${S.length} annonces comparées · ${S.reduce((a,l)=>a+l.favs,0)} favoris au total</p>
   <div class="kpis"><div class="kpi"><div class="l">Le moins cher</div><div class="v">${eur0(P[0])}</div></div><div class="kpi"><div class="l">Prix médian</div><div class="v">${eur0(pc(.5))}</div><div class="h">50 % des annonces en dessous</div></div>
    <div class="kpi hl"><div class="l">Prix conseillé pour vendre</div><div class="v">${eur0(pc(.5))}</div></div><div class="kpi"><div class="l">Pour vendre vite</div><div class="v">${eur0(pc(.25))}</div></div></div>
   <div class="seg"><button class="${MODE==='exact'?'on':''}" onclick="MODE='exact';paint()">${ph&&ph.same?'Identiques':'Produit exact'}</button>${ph&&ph.same?`<button class="${MODE==='sim'?'on':''}" onclick="MODE='sim';paint()">+ Similaires</button>`:''}<button class="${MODE==='all'?'on':''}" onclick="MODE='all';paint()">Tout (${L.length})</button></div>
@@ -410,7 +411,7 @@ async function openItem(id,mine){const base=(window.__shop||[]).find(x=>x.id===i
       <button class="btn pri" style="width:100%;margin-top:10px" onclick="closeSheet();improve(window.__item)">Améliorer avec l'IA</button>
       <button class="btn" style="width:100%;margin-top:8px" onclick="editItem()">Modifier le titre, la description, le prix</button></div>`
     :`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${esc(s.login||'Vendeur')}</b><div class="small muted">${s.reviews!=null?s.reviews+' évaluations':''}</div></div>${s.user_id?`<button class="btn sm ${isFol(s.user_id)?'':'pri'}" data-fu="${esc(s.user_id)}" data-big="1" onclick="toggleFollow('${esc(s.user_id)}','${esc(s.login||'')}')">${isFol(s.user_id)?'✓ Suivi · arrêter':'Suivre ce vendeur'}</button>`:''}</div></div>`}
-    <button class="btn" style="width:100%;margin-top:12px" onclick="$('q').value=window.__item.title;closeSheet();doSearch()">Comparer les prix de ce produit</button>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="compareItem()">Comparer les prix de ce produit</button>
     <div style="text-align:center;margin-top:14px"><a class="small muted" href="https://www.vinted.fr/items/${esc(id)}">Voir cette annonce dans Vinted</a></div></div>`}
  catch(e){if($('sheet'))$('sheetBody').querySelector('.panel').innerHTML=`<span class="err">${esc(e.message)}</span>`}}
 function editItem(){const i=window.__item;sheet('Modifier mon annonce',`<div class="wrap"><div class="lab">Titre</div><input id="edT" class="inp" value="${esc(i.title)}">
@@ -420,6 +421,12 @@ function editItem(){const i=window.__item;sheet('Modifier mon annonce',`<div cla
   <p class="small muted">Flipr ouvre la page de modification de Vinted et remplit tout. Tu vérifies, puis tu appuies sur « Enregistrer ».</p></div>`)}
 function pushEdit(){const i=window.__item;if(!logged()){toast('Connecte d\'abord ton Vinted (onglet Compte)');return}
  window.__pub={title:$('edT').value.trim(),desc:$('edD').value.trim(),price:parseFloat($('edP').value.replace(',','.'))||null,photos:[],done:false};closeSheet();A.vintedOpen('https://www.vinted.fr/items/'+i.id+'/edit')}
+/* ----- produit de référence, gardé en haut pendant la comparaison ----- */
+let REF=null;
+function compareItem(){const i=window.__item;REF={id:i.id,title:i.title,price:i.price,photo:i.photo};$('q').value=i.title;closeSheet();doSearch()}
+function refBar(P){if(!REF)return '';const med=P&&P.length?P[Math.floor(P.length/2)]:null;let v='';
+ if(med&&REF.price){const d=Math.round((REF.price-med)/med*100);v=Math.abs(d)<5?'<span class="pill">au prix du marché</span>':d>0?`<span class="pill r">${d} % au-dessus de la médiane</span>`:`<span class="pill g">${-d} % sous la médiane</span>`}
+ return `<div class="ref"><img src="${esc(REF.photo||'')}" onclick="openItem('${esc(REF.id)}')"><div class="b" onclick="openItem('${esc(REF.id)}')"><div class="small muted">Produit comparé</div><div class="t">${esc(REF.title)}</div><div><b>${eur(REF.price)}</b> ${v}</div></div><button onclick="REF=null;paint()" aria-label="Retirer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}
 /* ----- compte ----- */
 function account(){const ok=logged();const key=A&&A.hasAiKey();$('p-account').innerHTML=`<h1>Compte</h1>
  <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Vinted</b><span class="pill ${ok?'g':'r'}">${ok?'Connecté':'Non connecté'}</span></div>
