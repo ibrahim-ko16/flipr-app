@@ -1,4 +1,4 @@
-<!doctype html><!--flipr-ui 1.17.0--><html lang="fr"><head><meta charset="utf-8">
+<!doctype html><!--flipr-ui 1.18.0--><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Flipr</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--line:#e7e9ee;--line2:#f0f2f5;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--brand:#0d7c86;--brand-50:#e8f5f6;--green:#15803d;--red:#dc2626;--amber:#b45309;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
@@ -54,6 +54,11 @@ h1{font-size:22px;font-weight:700;margin:0 0 2px;letter-spacing:-.4px}.muted{col
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;background:#fff}.gal img{flex:none;width:86%;max-height:62vh;object-fit:cover;scroll-snap-align:center;border-radius:0 0 12px 12px;background:var(--line2)}.gal img:only-child{width:100%}
 .attrs{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:14px}.attrs .k{color:var(--ink2)}.attrs .v{font-weight:600}
 .ref{position:sticky;top:69px;z-index:4;display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #b7e1e4;border-radius:14px;padding:8px;margin:-4px 0 14px;box-shadow:0 4px 14px rgba(15,23,42,.10)}.ref img{width:64px;height:84px;object-fit:cover;border-radius:10px;flex:none;background:var(--line2)}.ref .b{flex:1;min-width:0}.ref .t{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ref button{flex:none;width:34px;height:34px;border:0;border-radius:10px;background:var(--line2);display:grid;place-items:center;color:var(--ink2)}.ref button svg{width:16px;height:16px}
+.k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 4px}.k4 div{background:var(--line2);border-radius:10px;padding:8px 4px;text-align:center}.k4 b{display:block;font-size:16px;letter-spacing:-.3px}.k4 span{font-size:10.5px;color:var(--ink2)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 10px;box-shadow:var(--sh);min-width:0}.tile svg{color:var(--brand);width:20px;height:20px}.tile .n{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-top:4px}.tile .l{font-size:12px;color:var(--ink2);font-weight:600}.tile .h{font-size:11px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk{padding:12px 0;border-top:1px solid var(--line2)}.trk:first-of-type{border-top:0}.trk .hd{display:flex;align-items:center;gap:10px}.trk .hd .t{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rng{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#bbf7d0,#fde68a,#fecaca);margin:14px 2px 4px}.rng i{position:absolute;top:-5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:3px solid var(--brand);box-shadow:var(--sh)}.rngl{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3)}
+.sec{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}.evt{padding:9px 0;border-top:1px solid var(--line2);font-size:13.5px}.evt:first-of-type{border-top:0}.evt small{display:block;color:var(--ink3);font-size:11.5px}
 .big{font-size:26px;font-weight:800;letter-spacing:-.5px}
 .lab{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-top:12px}
 </style></head><body>
@@ -140,14 +145,14 @@ Réponds UNIQUEMENT par un objet JSON valide :
   "seo": {"meta_title": "...", "meta_description": "...", "slug": "...", "long_description": "...", "tags": ["..."]}}
 </script>
 <script type="text/plain" id="js-fill">
-async ([title, desc, photos, price]) => {
+async ([title, desc, photos, price, replace]) => {
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const find = (sels) => { for (const s of sels) { const e = document.querySelector(s); if (e) return e; } return null; };
   let t = null, d = null;
   const need = !!(title || desc);
   for (let i = 0; i < 40 && !(t && d); i++) {
-    t = find(['input[name="title"]', 'input#title', '[data-testid*="title"] input', 'input[id*="title" i]']);
-    d = find(['textarea[name="description"]', 'textarea#description', '[data-testid*="description"] textarea', 'textarea[id*="description" i]']);
+    t = find(['[data-testid="title--input"]', 'input[name="title"]', 'input#title', '[data-testid*="title"] input', 'input[id*="title" i]']);
+    d = find(['[data-testid="description--input"]', 'textarea[name="description"]', 'textarea#description', '[data-testid*="description"] textarea', 'textarea[id*="description" i]']);
     if (!need && document.querySelector('input[type="file"]')) break;
     if (!(t && d)) await wait(500);
   }
@@ -155,8 +160,15 @@ async ([title, desc, photos, price]) => {
   const out = { title: false, desc: false, photos: 0 };
   if (t && title) { set(t, HTMLInputElement.prototype, title); out.title = true; }
   if (d && desc) { set(d, HTMLTextAreaElement.prototype, desc); out.desc = true; }
-  if (price) { const pr = find(['input[name="price"]', 'input#price', '[data-testid*="price"] input']); if (pr) { set(pr, HTMLInputElement.prototype, String(price).replace('.', ',')); out.price = true; } }
-  const f = document.querySelector('input[type="file"]');
+  if (price) { const pr = find(['[data-testid="price-input--input"]', 'input[name="price"]', 'input#price', '[data-testid*="price"] input']); if (pr) { set(pr, HTMLInputElement.prototype, String(price).replace('.', ',')); out.price = true; } }
+  const f = document.querySelector('[data-testid="add-photos-input"]') || document.querySelector('input[type="file"]');
+  if (f && photos && photos.length && replace) {
+    const zone = document.querySelector('[data-testid="media-upload-grid"]') || document.querySelector('[data-testid="media-upload"]');
+    const dels = () => zone ? Array.from(zone.querySelectorAll('button,[role="button"]')).filter(b => /delete|remove|supprim|retir|effac/i.test((b.getAttribute('data-testid') || '') + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('title') || ''))) : [];
+    out.removed = 0;
+    for (let i = 0; i < 25; i++) { const b = dels()[0]; if (!b) break; b.click(); out.removed++; await wait(350); }
+    out.left = zone ? zone.querySelectorAll('img').length : 0;
+  }
   if (f && photos && photos.length) {
     try {
       const dt = new DataTransfer();
@@ -263,9 +275,44 @@ function go(p){page=p;document.querySelector('.top').classList.toggle('hide',p!=
  if(p==='search'&&!window.__res)homeSearch();if(p==='shop')loadShop();if(p==='create')paintCreate();if(p==='comp')loadComp();if(p==='account')account();scrollTo(0,0)}
 function needLogin(where){return `<div class="panel" style="text-align:center;padding:26px 16px"><h1>Connecte ton Vinted</h1><p class="muted">Le site de Vinted va s'ouvrir : appuie sur « S'inscrire | Se connecter », connecte-toi, puis appuie sur « Revenir à Flipr » en haut. Flipr ne voit jamais ton mot de passe.</p><button class="btn pri" style="width:100%" onclick="login()">Se connecter à Vinted</button><p class="small muted">Utilise ton e-mail et ton mot de passe Vinted (la connexion « Google » peut être refusée dans une appli).</p></div>`}
 /* ----- recherche ----- */
-function homeSearch(){const H=JSON.parse(localStorage.getItem('hist')||'[]');
- $('p-search').innerHTML=`<h1>Accueil</h1><p class="muted">Tape le nom d'un article, ou touche l'appareil photo en haut pour chercher à partir d'une photo.</p>${logged()?'':needLogin()}
-  ${H.length?`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b>Dernières recherches</b><button class="link" style="margin:0" onclick="delHist()">Tout effacer</button></div>${H.map((h,k)=>`<div class="hist"><div class="b" onclick="$('q').value=this.dataset.q;$('qx').classList.remove('hide');doSearch()" data-q="${esc(h.q)}"><div class="t">${esc(h.q)}</div><div class="small muted">${h.n} annonces · médiane ${eur0(h.med)}</div></div><button aria-label="Supprimer" onclick="delHist(${k})"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>`:''}`}
+const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};const LW=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const ago=ts=>{if(!ts)return 'jamais';const m=Math.round((Date.now()-ts)/60000);return m<2?'à l\'instant':m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'};
+function addEvent(txt){const E=LS('events',[]);E.unshift({ts:Date.now(),txt});LW('events',E.slice(0,40))}
+function saveShopSum(S){const o=LS('shopsum',null);const favs=S.items.reduce((a,i)=>a+i.favs,0);if(o&&o.uid===myUid()&&S.sold!=null&&o.sold!=null&&S.sold>o.sold)addEvent('Ta boutique : +'+(S.sold-o.sold)+' vente'+(S.sold-o.sold>1?'s':''));LW('shopsum',{uid:myUid(),login:S.login,n:S.items.length,sold:S.sold,favs,ts:Date.now()})}
+/* produits suivis : relevés gardés dans le téléphone */
+const tracks=()=>LS('tracks',[]);const isTrk=q=>tracks().some(t=>nrm(t.q)===nrm(q));
+function exactOf(q,L){const ws=nrm(q).split(/[^a-z0-9]+/).filter(w=>w.length>=2);const S=L.filter(l=>{const t=nrm(l.title);return ws.every(w=>new RegExp('(^|[^a-z0-9])'+w+'([^a-z0-9]|$)').test(t))});return S.length<3?L:S}
+function recordTrack(t,L,force){const S=exactOf(t.q,L);const P=S.map(l=>l.price).filter(x=>x>0).sort((a,b)=>a-b);const last=t.h[t.h.length-1];if(last&&!force&&Date.now()-last.ts<20*60000)return;
+ const sn={ts:Date.now(),n:S.length,med:P.length?P[Math.floor(P.length/2)]:null,min:P.length?P[0]:null,max:P.length?P[P.length-1]:null,favs:S.reduce((a,l)=>a+(l.favs||0),0),ids:S.map(l=>l.id)};
+ if(last&&last.ids){const now=new Set(L.map(l=>l.id));const gone=last.ids.filter(i=>!now.has(i)).length;sn.gone=gone;t.sold=(t.sold||0)+gone;if(gone)addEvent('« '+t.q+' » : '+gone+' annonce'+(gone>1?'s':'')+' partie'+(gone>1?'s':'')+' (vendue'+(gone>1?'s':'')+' ou retirée'+(gone>1?'s':'')+')');
+  if(last.med&&sn.med&&Math.abs(sn.med-last.med)/last.med>=.1)addEvent('« '+t.q+' » : prix médian '+eur0(last.med)+' → '+eur0(sn.med));delete last.ids}
+ t.h.push(sn);if(t.h.length>40)t.h.shift()}
+function toggleTrack(){const r=window.__res;if(!r)return;let T=tracks();if(isTrk(r.q)){T=T.filter(t=>nrm(t.q)!==nrm(r.q));toast('Produit retiré du suivi')}else{const t={q:r.q,since:Date.now(),sold:0,h:[],photo:(r.L[0]||{}).photo||''};recordTrack(t,r.L,true);T.unshift(t);toast('Produit suivi · visible sur l\'accueil')}LW('tracks',T);paint()}
+function delTrack(k){const T=tracks();T.splice(k,1);LW('tracks',T);homeSearch()}
+function spark(h){const v=h.map(x=>x.med).filter(x=>x!=null);if(v.length<2)return '';const lo=Math.min(...v),hi=Math.max(...v),W=72,H=24;const pts=v.map((y,i)=>(i*(W/(v.length-1))).toFixed(1)+','+(hi===lo?H/2:(H-2-(y-lo)/(hi-lo)*(H-4))).toFixed(1)).join(' ');const up=v[v.length-1]>v[0],dn=v[v.length-1]<v[0];return `<svg viewBox="0 0 ${W} ${H}" style="width:72px;height:24px;stroke:${up?'var(--green)':dn?'var(--red)':'var(--ink3)'};stroke-width:2"><polyline points="${pts}"/></svg>`}
+let BUSY=false;
+async function refreshAll(auto){if(BUSY)return;BUSY=true;const st=t=>{if($('rfSt'))$('rfSt').innerHTML='<span class="spin"></span> &nbsp;'+t};
+ try{const T=tracks();for(const t of T){st('Produit « '+esc(t.q)+' »…');try{recordTrack(t,await V('js-search',[t.q]),!auto)}catch(e){}LW('tracks',T)}
+  if(logged()){const C=comps();for(const c of C){st('Vendeur '+esc(c.login||'')+'…');try{await compRead(c)}catch(e){}}LW('comps',C);st('Ta boutique…');try{saveShopSum(await V('js-shop',[myUid()]))}catch(e){}}
+  LW('lastRefresh',Date.now())}finally{BUSY=false}if(page==='search'&&!window.__res)homeSearch()}
+function homeSearch(){const H=LS('hist',[]),T=tracks(),C=comps(),E=LS('events',[]),sh=LS('shopsum',null),lr=LS('lastRefresh',0);const ok=logged();const mine=sh&&sh.uid===myUid()?sh:null;
+ const news=C.reduce((a,c)=>a+(c.news||0),0),det=T.reduce((a,t)=>a+(t.sold||0),0);
+ $('p-search').innerHTML=`<div class="sec"><h1>Résumé du jour</h1><button class="btn sm" onclick="refreshAll()">Actualiser</button></div>
+  <p class="muted small" id="rfSt">Dernier relevé : ${ago(lr)}${T.length||C.length?'':' · suis un produit ou un vendeur pour remplir cet écran'}</p>
+  <div class="tiles"><div class="tile" onclick="go('shop')"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><div class="n">${mine?mine.n:'–'}</div><div class="l">Ma boutique</div><div class="h">${mine?(mine.sold??'–')+' ventes · ♥ '+mine.favs:ok?'à relever':'non connectée'}</div></div>
+   <div class="tile" onclick="go('comp')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="m16 11 2 2 4-4"/></svg><div class="n">${C.length}</div><div class="l">Concurrents</div><div class="h">${C.length?(news?news+' nouveauté'+(news>1?'s':''):'rien de nouveau'):'aucun suivi'}</div></div>
+   <div class="tile" onclick="$('trkBox')&&$('trkBox').scrollIntoView({behavior:'smooth'})"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg><div class="n">${T.length}</div><div class="l">Produits suivis</div><div class="h">${T.length?det+' vente'+(det>1?'s':'')+' détectée'+(det>1?'s':''):'aucun suivi'}</div></div></div>
+  ${ok?'':needLogin()}
+  <div class="panel" id="trkBox"><div class="sec"><b>Produits suivis</b></div>${T.length?T.map((t,k)=>{const l=t.h[t.h.length-1]||{},f=t.h[0]||{};const pos=l.max>l.min?Math.round((l.med-l.min)/(l.max-l.min)*100):50;const dm=f.med&&l.med&&t.h.length>1?Math.round((l.med-f.med)/f.med*100):0;
+    return `<div class="trk"><div class="hd"><div class="t" onclick="$('q').value=this.dataset.q;doSearch()" data-q="${esc(t.q)}">${esc(t.q)}</div>${spark(t.h)}<button class="link" style="margin:0;color:var(--ink3)" onclick="delTrack(${k})" aria-label="Ne plus suivre">✕</button></div>
+     <div class="k4"><div><b>${eur0(l.med)}</b><span>Prix médian</span></div><div><b>${l.n??'–'}</b><span>En ligne</span></div><div><b>${t.sold||0}</b><span>Ventes détectées</span></div><div><b>${l.favs??'–'}</b><span>Favoris</span></div></div>
+     <div class="rng"><i style="left:${pos}%"></i></div><div class="rngl"><span>${eur0(l.min)}</span><span>médiane ${eur0(l.med)}${dm?' · '+(dm>0?'+':'')+dm+' % depuis le suivi':''}</span><span>${eur0(l.max)}</span></div>
+     <div class="small muted" style="margin-top:6px">Suivi depuis ${new Date(t.since).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} · relevé ${ago(l.ts)}</div></div>`}).join('')
+   :'<p class="small muted">Fais une recherche, puis touche « Suivre ce produit » : Flipr gardera son prix médian, le nombre d\'annonces en ligne et les ventes détectées.</p>'}</div>
+  <div class="panel"><div class="sec"><b>Alertes</b>${E.length?'<button class="link" style="margin:0" onclick="LW(\'events\',[]);homeSearch()">Tout effacer</button>':''}</div>${E.length?E.slice(0,10).map(e=>`<div class="evt">${esc(e.txt)}<small>${ago(e.ts)}</small></div>`).join(''):'<p class="small muted">Ventes, baisses de prix et nouveautés apparaîtront ici à chaque relevé.</p>'}</div>
+  ${H.length?`<div class="panel"><div class="sec"><b>Dernières recherches</b><button class="link" style="margin:0" onclick="delHist()">Tout effacer</button></div>${H.map((h,k)=>`<div class="hist"><div class="b" onclick="$('q').value=this.dataset.q;$('qx').classList.remove('hide');doSearch()" data-q="${esc(h.q)}"><div class="t">${esc(h.q)}</div><div class="small muted">${h.n} annonces · médiane ${eur0(h.med)}</div></div><button aria-label="Supprimer" onclick="delHist(${k})"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('')}</div>`:''}
+  <p class="small muted" style="text-align:center;margin-top:14px">Les relevés se font quand Flipr est ouvert. Les ventes détectées sont une estimation : une annonce disparue a été vendue ou retirée.</p>`;
+ if((T.length||C.length)&&!BUSY&&Date.now()-lr>6*3600000)refreshAll(true)}
 const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/raouda|rawda|rauda/g,'rawdah');
 let MODE='exact',SORT='fav';
 async function doSearch(ph){const q=$('q').value.trim();if(!q)return;$('qx').classList.remove('hide');if(page!=='search')go('search');
@@ -273,6 +320,7 @@ async function doSearch(ph){const q=$('q').value.trim();if(!q)return;$('qx').cla
  try{const t=Date.now();const L=await V('js-search',[q]);window.__res={q,L,ms:Date.now()-t,ph:ph&&ph.b64?ph:null};
   const P=L.map(l=>l.price).filter(x=>x>0).sort((a,b)=>a-b);const med=P.length?P[Math.floor(P.length/2)]:null;
   const H=JSON.parse(localStorage.getItem('hist')||'[]').filter(h=>h.q!==q);H.unshift({q,n:L.length,med,ts:Date.now()});localStorage.setItem('hist',JSON.stringify(H.slice(0,12)));
+  {const T=tracks();const t=T.find(t=>nrm(t.q)===nrm(q));if(t){recordTrack(t,L);LW('tracks',T)}}
   paint();return L}catch(e){$('p-search').innerHTML=`<div class="panel"><div class="err">${esc(e.message)}</div><p class="small muted">Si Vinted demande une vérification, ouvre « Compte » puis « Ouvrir Vinted » et valide-la toi-même.</p><button class="btn" onclick="doSearch()">Réessayer</button></div>`}}
 function paint(){const {q,L,ms}=window.__res;const ws=nrm(q).split(/[^a-z0-9]+/).filter(w=>w.length>=2);
  const ph=window.__res.ph;if(ph&&ph.same&&MODE==='sim'){}else if(MODE==='sim')MODE='exact';
@@ -280,7 +328,7 @@ function paint(){const {q,L,ms}=window.__res;const ws=nrm(q).split(/[^a-z0-9]+/)
  const P=S.map(l=>l.price).filter(x=>x>0).sort((a,b)=>a-b);const pc=f=>P.length?P[Math.min(P.length-1,Math.floor(P.length*f))]:null;
  const R=S.filter(l=>!REF||l.id!==REF.id);if(SORT==='fav')R.sort((a,b)=>b.favs-a.favs);if(SORT==='asc')R.sort((a,b)=>a.price-b.price);if(SORT==='desc')R.sort((a,b)=>b.price-a.price);
  const H='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.3-8.4C1.1 8.9 2.3 5.5 5.5 5.5c2 0 3.2 1.1 4.5 2.6 1.3-1.5 2.5-2.6 4.5-2.6 3.2 0 4.4 3.4 2.8 6.1C19 15.6 12 20 12 20Z"/></svg>';
- $('p-search').innerHTML=`<button class="back" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Accueil</button>${refBar(P)}${ph?`<div class="panel" style="display:flex;gap:12px;align-items:center;margin-top:0"><img src="data:image/jpeg;base64,${ph.b64}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"><div style="min-width:0"><div class="small muted">Reconnu sur ta photo</div><b>${esc(ph.nom||q)}</b><div class="small muted" id="phState">${ph.same?(ph.same.size+' identique'+(ph.same.size>1?'s':'')+' · '+ph.sim.size+' similaire'+(ph.sim.size>1?'s':'')):ph.err?esc(ph.err):'<span class="spin"></span> L\'IA trie les annonces…'}</div></div></div>`:''}<h1>« ${esc(q)} »</h1><p class="muted small">${S.length} annonces comparées · ${S.reduce((a,l)=>a+l.favs,0)} favoris au total</p>
+ $('p-search').innerHTML=`<button class="back" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Accueil</button>${refBar(P)}${ph?`<div class="panel" style="display:flex;gap:12px;align-items:center;margin-top:0"><img src="data:image/jpeg;base64,${ph.b64}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none"><div style="min-width:0"><div class="small muted">Reconnu sur ta photo</div><b>${esc(ph.nom||q)}</b><div class="small muted" id="phState">${ph.same?(ph.same.size+' identique'+(ph.same.size>1?'s':'')+' · '+ph.sim.size+' similaire'+(ph.sim.size>1?'s':'')):ph.err?esc(ph.err):'<span class="spin"></span> L\'IA trie les annonces…'}</div></div></div>`:''}<div class="sec"><h1 style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">« ${esc(q)} »</h1><button class="btn sm ${isTrk(q)?'':'pri'}" style="flex:none;margin-left:8px" onclick="toggleTrack()">${isTrk(q)?'✓ Suivi':'Suivre ce produit'}</button></div><p class="muted small">${S.length} annonces comparées · ${S.reduce((a,l)=>a+l.favs,0)} favoris au total</p>
   <div class="kpis"><div class="kpi"><div class="l">Le moins cher</div><div class="v">${eur0(P[0])}</div></div><div class="kpi"><div class="l">Prix médian</div><div class="v">${eur0(pc(.5))}</div><div class="h">50 % des annonces en dessous</div></div>
    <div class="kpi hl"><div class="l">Prix conseillé pour vendre</div><div class="v">${eur0(pc(.5))}</div></div><div class="kpi"><div class="l">Pour vendre vite</div><div class="v">${eur0(pc(.25))}</div></div></div>
   <div class="seg"><button class="${MODE==='exact'?'on':''}" onclick="MODE='exact';paint()">${ph&&ph.same?'Identiques':'Produit exact'}</button>${ph&&ph.same?`<button class="${MODE==='sim'?'on':''}" onclick="MODE='sim';paint()">+ Similaires</button>`:''}<button class="${MODE==='all'?'on':''}" onclick="MODE='all';paint()">Tout (${L.length})</button></div>
@@ -292,7 +340,7 @@ async function loadShop(){const P=$('p-shop');if(!logged()){P.innerHTML=needLogi
  P.innerHTML=`<div class="panel" style="text-align:center"><span class="spin"></span> &nbsp;Lecture de ta boutique…</div>`;
  try{const S=await V('js-shop',[uid]);const prev=JSON.parse(localStorage.getItem('shop_'+uid)||'null');
   localStorage.setItem('shop_'+uid,JSON.stringify({ts:Date.now(),favs:Object.fromEntries(S.items.map(i=>[i.id,i.favs])),sold:S.sold}));
-  window.__shop=S.items;const favs=S.items.reduce((a,i)=>a+i.favs,0);const d=i=>prev&&prev.favs&&prev.favs[i.id]!=null?i.favs-prev.favs[i.id]:0;
+  window.__shop=S.items;const favs=S.items.reduce((a,i)=>a+i.favs,0);saveShopSum(S);const d=i=>prev&&prev.favs&&prev.favs[i.id]!=null?i.favs-prev.favs[i.id]:0;
   const ds=prev&&prev.sold!=null&&S.sold!=null?S.sold-prev.sold:0;
   P.innerHTML=`<h1>Ma boutique · ${esc(S.login)}</h1><p class="muted small">Lu à l'instant depuis ce téléphone${prev?' · évolution depuis le dernier passage':''}.</p>
    <div class="kpis k3"><div class="kpi"><div class="l">En ligne</div><div class="v">${S.items.length}</div></div><div class="kpi"><div class="l">Ventes</div><div class="v">${S.sold??'–'}${ds>0?' <span style="font-size:13px">+'+ds+'</span>':''}</div></div><div class="kpi"><div class="l">Favoris</div><div class="v">${favs}</div></div></div>
@@ -335,7 +383,7 @@ function paintCreate(){const P=$('p-create');const notes=($('crNotes')||{}).valu
  <div class="panel"><b>1. Photos</b> <span class="small muted">${CR.photos.length}/4 · touche une photo pour l'agrandir et comparer avant / après</span>
   <label class="btn" style="width:100%;margin:10px 0"><input type="file" accept="image/*" multiple hidden onchange="pickPhotos(this.files);this.value=''">Prendre ou choisir des photos</label>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${CR.photos.map((p,k)=>`<div style="position:relative" onclick="viewPhoto(${k})"><img src="data:image/jpeg;base64,${(!p.keep&&p.out)||p.orig}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px"><span class="pill" style="position:absolute;left:3px;bottom:3px;font-size:10px">${p.keep||!p.out?'Originale':'Retouchée'}</span></div>`).join('')}</div>
-  ${CR.item&&CR.photos.length?`<button class="btn" style="width:100%;margin-top:10px" onclick="publish('photos')">Envoyer seulement les photos sur Vinted</button><p class="small muted">Les photos retouchées s'ajoutent après celles déjà en ligne : supprime les anciennes dans la page Vinted avant d'enregistrer. Le texte ne change pas.</p>`:''}
+  ${CR.item&&CR.photos.length?`<button class="btn" style="width:100%;margin-top:10px" onclick="publish('photos')">Remplacer seulement les photos sur Vinted</button><p class="small muted">Les photos retouchées remplacent celles déjà en ligne. Le texte ne change pas. Rien n'est définitif tant que tu n'as pas appuyé sur « Enregistrer » dans Vinted.</p>`:''}
   ${CR.photos.length?`<button class="btn sm" style="margin-top:10px" onclick="savePhotos()">Enregistrer les photos dans la galerie</button> <button class="btn sm" style="margin-top:10px" onclick="CR.photos=[];CR.item=null;CR.res=null;paintCreate()">Tout effacer</button>`:''}</div>
  <div class="panel"><b>2. Texte de l'annonce par l'IA</b>${CR.item?'<p class="small muted">Facultatif si tu veux changer seulement les photos.</p>':''}
   <select id="crCond" class="btn" style="width:100%;margin-top:10px;justify-content:flex-start"><option value="">État : l'IA choisit</option>${['Neuf avec étiquette','Neuf sans étiquette','Très bon état','Bon état','Satisfaisant'].map(o=>`<option ${o===cond?'selected':''}>${o}</option>`).join('')}</select>
@@ -368,7 +416,7 @@ function renderListing(){const L=CR.res;return `<div class="panel"><div style="d
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" onclick="cp(CR.res.vinted_title,'Titre copié')">Copier le titre</button><button class="btn sm" onclick="cp(CR.res.vinted_description,'Description copiée')">Copier la description</button></div>
   ${CR.item?`<div class="lab">Envoyer sur Vinted</div>
    <button class="btn pri" style="width:100%;margin-top:8px" onclick="publish('text')">Le texte seulement</button>
-   <button class="btn" style="width:100%;margin-top:8px" onclick="publish('both')">Le texte et les photos retouchées</button>
+   <button class="btn" style="width:100%;margin-top:8px" onclick="publish('both')">Le texte, et remplacer les photos</button>
    <p class="small muted">Flipr ouvre ton annonce dans Vinted et la remplit. Tu vérifies, puis tu appuies sur « Enregistrer ». Avec « le texte seulement », tes photos en ligne ne bougent pas.</p>`
   :`<button class="btn pri" style="width:100%;margin-top:12px" onclick="publish('new')">Préparer l'annonce sur Vinted</button><p class="small muted">Flipr ouvre « Vendre » dans Vinted et met les photos, le titre et la description. Tu choisis la catégorie et le prix, puis tu publies.</p>`}</div>`}
 function publish(mode){if(!logged()){toast('Connecte d\'abord ton Vinted (onglet Compte)');return}
@@ -376,36 +424,39 @@ function publish(mode){if(!logged()){toast('Connecte d\'abord ton Vinted (onglet
  else{if(!CR.res)return;if(mode!=='new'&&!CR.item)return;window.__pub={title:CR.res.vinted_title,desc:CR.res.vinted_description,photos:mode==='text'?[]:finalPhotos(),done:false,mode}}
  A.vintedOpen(mode==='new'?'https://www.vinted.fr/items/new':'https://www.vinted.fr/items/'+CR.item.id+'/edit')}
 window.__vnav=async()=>{const p=window.__pub;if(!p||p.done)return;p.done=true;await new Promise(r=>setTimeout(r,1500));
- try{const r=await V('js-fill',[p.title,p.desc,p.photos,p.price||null]);const bits=[];if(r.title&&r.desc)bits.push('titre et description remplis');if(r.price)bits.push('prix rempli');if(r.photos)bits.push(r.photos+' photo'+(r.photos>1?'s':'')+' ajoutée'+(r.photos>1?'s':''));const dup=r.photos&&p.mode!=='new'?' Supprime les anciennes photos avant d\'enregistrer.':'';A.toast(bits.length?bits.join(', ').replace(/^./,c=>c.toUpperCase())+'.'+dup+' Vérifie puis enregistre.':'Remplissage automatique impossible sur cette page : fais la modification à la main.')}
+ try{const r=await V('js-fill',[p.title,p.desc,p.photos,p.price||null,p.mode==='both'||p.mode==='photos']);const bits=[];if(r.title&&r.desc)bits.push('titre et description remplis');if(r.price)bits.push('prix rempli');if(r.photos)bits.push(r.photos+' photo'+(r.photos>1?'s':'')+' ajoutée'+(r.photos>1?'s':''));const dup=r.photos&&p.mode!=='new'?(r.removed&&!r.left?' Les anciennes photos ont été retirées.':' Les anciennes photos sont encore là : supprime-les avant d\'enregistrer.'):'';A.toast(bits.length?bits.join(', ').replace(/^./,c=>c.toUpperCase())+'.'+dup+' Vérifie puis enregistre.':'Remplissage automatique impossible sur cette page : fais la modification à la main.')}
  catch(e){A.toast('Remplissage automatique impossible : colle le texte à la main.')}};
 /* ----- concurrents : suivi et nouveautés, stockés dans le téléphone ----- */
 const comps=()=>JSON.parse(localStorage.getItem('comps')||'[]');
 function addComp(){const v=$('cpIn').value;const m=v.match(/member\/(\d+)/)||v.match(/^\s*(\d{4,})\s*$/);if(!m){toast('Colle le lien du profil Vinted du vendeur');return}
  const C=comps();if(!C.some(c=>c.uid===m[1])){C.push({uid:m[1],login:''});localStorage.setItem('comps',JSON.stringify(C))}loadComp()}
-function delComp(uid){localStorage.setItem('comps',JSON.stringify(comps().filter(c=>c.uid!==uid)));localStorage.removeItem('comp_'+uid);loadComp()}
+function delComp(uid){localStorage.setItem('comps',JSON.stringify(comps().filter(c=>c.uid!==uid)));localStorage.removeItem('comp_'+uid);localStorage.removeItem('compb_'+uid);loadComp()}
 const isFol=uid=>comps().some(c=>c.uid===String(uid));
 function toggleFollow(uid,login){uid=String(uid);let C=comps();const on=C.some(c=>c.uid===uid);
  if(on){C=C.filter(c=>c.uid!==uid);localStorage.removeItem('comp_'+uid);toast('Vendeur retiré du suivi')}else{C.push({uid,login:login||''});toast('Vendeur suivi · visible dans Concurrents')}
  localStorage.setItem('comps',JSON.stringify(C));document.querySelectorAll('[data-fu="'+uid+'"]').forEach(b=>{if(b.dataset.big){b.textContent=on?'Suivre ce vendeur':'✓ Suivi · arrêter';b.classList.toggle('pri',on)}else b.textContent=on?'Suivre le vendeur':'✓ Vendeur suivi'})}
 function followUid(uid){const C=comps();if(!C.some(c=>c.uid===uid)){C.push({uid,login:''});localStorage.setItem('comps',JSON.stringify(C));toast('Vendeur suivi')}else toast('Déjà suivi')}
+async function compRead(c){const S=await V('js-shop',[c.uid]);const prev=LS('comp_'+c.uid,null);let base=LS('compb_'+c.uid,null);if(!base){base={ts:Date.now(),sold:S.sold||0};LW('compb_'+c.uid,base)}
+ const fresh=!prev||Date.now()-prev.ts>20*60000;const now={ts:Date.now(),sold:S.sold,items:Object.fromEntries(S.items.map(i=>[i.id,{t:i.title,p:i.price,f:i.favs,ph:i.photo}]))};const ev=[],tx=[];
+ if(prev){const ds=(S.sold||0)-(prev.sold||0);if(ds>0){ev.push(`<span class="pill g">+${ds} vente${ds>1?'s':''}</span>`);tx.push('+'+ds+' vente'+(ds>1?'s':''))}
+  for(const i of S.items){const o=prev.items[i.id];if(!o){ev.push(`<div class="small">Nouveau : <b>${esc(i.title)}</b> à ${eur(i.price)}</div>`);tx.push('nouvel article « '+i.title+' » à '+eur(i.price))}else{if(i.price<o.p){ev.push(`<div class="small">Baisse : <b>${esc(i.title)}</b> ${eur(o.p)} → ${eur(i.price)}</div>`);tx.push('baisse sur « '+i.title+' » : '+eur(o.p)+' → '+eur(i.price))}if(i.favs-o.f>=2)ev.push(`<div class="small">♥ +${i.favs-o.f} : <b>${esc(i.title)}</b></div>`)}}
+  for(const id in prev.items)if(!now.items[id]){ev.push(`<div class="small">Parti (vendu ou retiré) : <b>${esc(prev.items[id].t)}</b> à ${eur(prev.items[id].p)}</div>`);tx.push('« '+prev.items[id].t+' » est parti (vendu ou retiré)')}}
+ if(fresh){LW('comp_'+c.uid,now);tx.slice(0,6).forEach(t=>addEvent((S.login||'Vendeur')+' : '+t))}
+ const P=S.items.map(i=>i.price).filter(x=>x>0);Object.assign(c,{login:S.login,n:S.items.length,sold:S.sold,avg:P.length?P.reduce((a,b)=>a+b,0)/P.length:null,favs:S.items.reduce((a,i)=>a+i.favs,0),since:(S.sold||0)-(base.sold||0),base:base.ts,ts:Date.now(),news:ev.length});
+ return {S,ev,prev}}
 async function loadComp(){const P=$('p-comp');if(!logged()){P.innerHTML=needLogin();return}const C=comps();
  P.innerHTML=`<h1>Concurrents</h1><p class="muted small">${C.length?C.length+' vendeur'+(C.length>1?'s':'')+' suivi'+(C.length>1?'s':'')+'. ':''}Flipr compare avec ton dernier passage : ventes, nouveaux articles, baisses de prix. Les vendeurs ne savent pas qu'ils sont suivis.</p>
   <div class="panel"><div style="display:flex;gap:8px"><input id="cpIn" class="inp" placeholder="Lien du profil Vinted" style="flex:1;min-width:0"><button class="btn pri" onclick="addComp()">Suivre</button></div></div>
-  <div id="cpList">${C.length?'<div class="panel" style="text-align:center"><span class="spin"></span> &nbsp;Relevé en cours…</div>':'<div class="panel muted">Aucun concurrent suivi. Colle le lien d\'un profil Vinted ci-dessus.</div>'}</div>`;
- let html='';for(const c of C){try{const S=await V('js-shop',[c.uid]);const prev=JSON.parse(localStorage.getItem('comp_'+c.uid)||'null');
-   const now={ts:Date.now(),sold:S.sold,items:Object.fromEntries(S.items.map(i=>[i.id,{t:i.title,p:i.price,f:i.favs,ph:i.photo}]))};localStorage.setItem('comp_'+c.uid,JSON.stringify(now));
-   c.login=S.login;const ev=[];
-   if(prev){const ds=(S.sold||0)-(prev.sold||0);if(ds>0)ev.push(`<span class="pill g">+${ds} vente${ds>1?'s':''}</span>`);
-    for(const i of S.items){const o=prev.items[i.id];if(!o)ev.push(`<div class="small">Nouveau : <b>${esc(i.title)}</b> à ${eur(i.price)}</div>`);else{if(i.price<o.p)ev.push(`<div class="small">Baisse : <b>${esc(i.title)}</b> ${eur(o.p)} → ${eur(i.price)}</div>`);if(i.favs-o.f>=2)ev.push(`<div class="small">♥ +${i.favs-o.f} : <b>${esc(i.title)}</b></div>`)}}
-    for(const id in prev.items)if(!now.items[id])ev.push(`<div class="small">Parti (vendu ou retiré) : <b>${esc(prev.items[id].t)}</b> à ${eur(prev.items[id].p)}</div>`)}
-   const top=[...S.items].sort((a,b)=>b.favs-a.favs).slice(0,3);
-   html+=`<div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(S.login||c.uid)}</b><button class="btn sm" style="color:var(--red)" onclick="delComp('${c.uid}')">Ne plus suivre</button></div>
-    <div class="small muted">${S.items.length} articles · ${S.sold??'–'} ventes · ${prev?'depuis '+new Date(prev.ts).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'premier relevé'}</div>
-    <div style="margin:8px 0">${prev?(ev.length?ev.slice(0,12).join(''):'<span class="small muted">Rien de nouveau.</span>'):'<span class="small muted">Les changements s\'afficheront au prochain passage.</span>'}</div>
-    ${top.map(i=>`<a class="row" onclick="openItem('${esc(i.id)}')"><img loading="lazy" src="${esc(i.photo)}"><div class="b"><div class="t">${esc(i.title)}</div><b>${eur(i.price)}</b><div class="small muted">♥ ${i.favs}</div></div></a>`).join('')}</div>`}
-  catch(e){html+=`<div class="panel"><b>${esc(c.login||c.uid)}</b><div class="err small">${esc(e.message)}</div></div>`}
-  if($('cpList'))$('cpList').innerHTML=html+'<div class="small muted" style="text-align:center;padding:8px">…</div>'}
- localStorage.setItem('comps',JSON.stringify(C));if($('cpList')&&C.length)$('cpList').innerHTML=html}
+  <div id="cpList">${C.length?'<div class="panel" style="text-align:center"><span class="spin"></span> &nbsp;Relevé en cours…</div>':'<div class="panel muted">Aucun concurrent suivi. Ouvre une annonce et touche « Suivre ce vendeur », ou colle le lien d\'un profil Vinted ci-dessus.</div>'}</div>`;
+ let html='';for(const c of C){try{const {S,ev,prev}=await compRead(c);const top=[...S.items].sort((a,b)=>b.favs-a.favs).slice(0,3);
+   html+=`<div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(S.login||c.uid)}</b><button class="btn sm" style="color:var(--red);flex:none" onclick="delComp('${c.uid}')">Ne plus suivre</button></div>
+    <div class="k4"><div><b>${c.n}</b><span>En ligne</span></div><div><b>${c.sold??'–'}</b><span>Ventes au total</span></div><div><b>${eur0(c.avg)}</b><span>Prix moyen</span></div><div><b>${c.favs}</b><span>Favoris</span></div></div>
+    <div class="small muted">Ventes depuis le suivi : <b style="color:${c.since>0?'var(--green)':'inherit'}">${c.since>0?'+'+c.since:c.since}</b> · suivi depuis ${new Date(c.base).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}${S.reviews!=null?' · '+S.reviews+' évaluations':''}</div>
+    <div style="margin:10px 0 4px">${prev?(ev.length?ev.slice(0,12).join(''):'<span class="small muted">Rien de nouveau depuis le dernier relevé.</span>'):'<span class="small muted">Premier relevé : les changements s\'afficheront au prochain passage.</span>'}</div>
+    ${top.length?'<div class="lab" style="margin-top:8px">Ses articles les plus aimés</div>':''}${top.map(i=>`<a class="row" onclick="openItem('${esc(i.id)}')"><img loading="lazy" src="${esc(i.photo)}"><div class="b"><div class="t">${esc(i.title)}</div><b>${eur(i.price)}</b><div class="small muted">♥ ${i.favs}</div></div></a>`).join('')}</div>`}
+  catch(e){html+=`<div class="panel"><b>${esc(c.login||c.uid)}</b><div class="err small">${esc(e.message)}</div><button class="btn sm" style="margin-top:8px" onclick="delComp('${c.uid}')">Ne plus suivre</button></div>`}
+  if($('cpList'))$('cpList').innerHTML=html+'<div class="small muted" style="text-align:center;padding:8px"><span class="spin"></span></div>'}
+ LW('comps',C);if($('cpList')&&C.length)$('cpList').innerHTML=html}
 
 /* ----- fiche article, dans Flipr ----- */
 function closeSheet(){const s=$('sheet');if(s)s.remove()}
@@ -450,6 +501,8 @@ function account(){const ok=logged();const key=A&&A.hasAiKey();const me=ok?(loca
  <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Clé IA (annonces et photos)</b><span class="pill ${key?'g':'r'}">${key?'Active':'À récupérer'}</span></div>
   <p class="small muted">${key?"Les annonces sont écrites par l'IA directement depuis ce téléphone.":"À faire une seule fois, avec l'ordinateur allumé et Tailscale activé : la clé est copiée dans ce téléphone sans s'afficher."}</p>
   ${key?'':`<button class="btn pri" style="width:100%;margin-top:10px" onclick="importKey2(this)">Récupérer la clé depuis l'ordinateur</button>`}</div>
+ ${A&&A.getReminderHours?`<div class="panel"><b>Rappels sur le téléphone</b><p class="small muted">Une notification te rappelle d'ouvrir Flipr : c'est à l'ouverture qu'il fait le relevé et affiche les alertes (ventes, baisses de prix, nouveautés).</p>
+  <select class="btn" style="width:100%;margin-top:10px;justify-content:flex-start" onchange="A.setReminderHours(+this.value);toast('Rappels réglés')">${[[0,'Jamais'],[1,'Toutes les heures'],[2,'Toutes les 2 heures'],[4,'Toutes les 4 heures'],[8,'Toutes les 8 heures'],[24,'Une fois par jour']].map(o=>`<option value="${o[0]}" ${A.getReminderHours()===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`:''}
  <div class="panel"><b>Mode de fonctionnement</b><p class="small muted">Mode autonome : tout part de ce téléphone, sans ordinateur. Version des écrans : ${A&&A.uiVersion?esc(A.uiVersion()):'–'} · mise à jour automatique à chaque ouverture.</p>
   <button class="btn" style="width:100%;margin-top:10px" onclick="A.setAutoMode(false);location.href='file:///android_asset/index.html'">Passer au mode maison (ordinateur)</button></div>`;
  if(ok&&!me){const u=myUid();V('js-shop',[u]).then(S=>{if(S&&S.login){localStorage.setItem('me_'+u,S.login);if($('acMe'))$('acMe').textContent=S.login}}).catch(()=>{if($('acMe'))$('acMe').textContent='Compte n° '+u})}}
