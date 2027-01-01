@@ -1,4 +1,4 @@
-<!doctype html><!--flipr-ui 1.12.0--><html lang="fr"><head><meta charset="utf-8">
+<!doctype html><!--flipr-ui 1.13.0--><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Flipr</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--line:#e7e9ee;--line2:#f0f2f5;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--brand:#0d7c86;--brand-50:#e8f5f6;--green:#15803d;--red:#dc2626;--amber:#b45309;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
@@ -278,7 +278,7 @@ function paint(){const {q,L,ms}=window.__res;const ws=nrm(q).split(/[^a-z0-9]+/)
    <div class="kpi hl"><div class="l">Prix conseillé pour vendre</div><div class="v">${eur0(pc(.5))}</div></div><div class="kpi"><div class="l">Pour vendre vite</div><div class="v">${eur0(pc(.25))}</div></div></div>
   <div class="seg"><button class="${MODE==='exact'?'on':''}" onclick="MODE='exact';paint()">${ph&&ph.same?'Identiques':'Produit exact'}</button>${ph&&ph.same?`<button class="${MODE==='sim'?'on':''}" onclick="MODE='sim';paint()">+ Similaires</button>`:''}<button class="${MODE==='all'?'on':''}" onclick="MODE='all';paint()">Tout (${L.length})</button></div>
   <div class="seg"><button class="${SORT==='fav'?'on':''}" onclick="SORT='fav';paint()">Plus aimés</button><button class="${SORT==='asc'?'on':''}" onclick="SORT='asc';paint()">Moins chers</button><button class="${SORT==='desc'?'on':''}" onclick="SORT='desc';paint()">Plus chers</button></div>
-  <div class="grid">${R.map(l=>`<a class="card" onclick="openItem('${esc(l.id)}')"><div class="im"><img loading="lazy" src="${esc(l.photo)}">${l.favs?`<div class="fav">${H}${l.favs}</div>`:''}</div><div class="t">${esc(l.title)}</div><div class="s">${esc(l.sub||'')}&nbsp;</div><div class="p">${eur(l.price)}</div>${l.user_id?`<button class="link" onclick="event.stopPropagation();followUid('${esc(l.user_id)}')">Suivre le vendeur</button>`:''}</a>`).join('')}</div>`}
+  <div class="grid">${R.map(l=>`<a class="card" onclick="openItem('${esc(l.id)}')"><div class="im"><img loading="lazy" src="${esc(l.photo)}">${l.favs?`<div class="fav">${H}${l.favs}</div>`:''}</div><div class="t">${esc(l.title)}</div><div class="s">${esc(l.sub||'')}&nbsp;</div><div class="p">${eur(l.price)}</div>${l.user_id?`<button class="link" data-fu="${esc(l.user_id)}" onclick="event.stopPropagation();toggleFollow('${esc(l.user_id)}','')">${isFol(l.user_id)?'✓ Vendeur suivi':'Suivre le vendeur'}</button>`:''}</a>`).join('')}</div>`}
 /* ----- ma boutique ----- */
 async function loadShop(){const P=$('p-shop');if(!logged()){P.innerHTML=needLogin();return}
  const uid=myUid();if(!uid){P.innerHTML=`<div class="panel"><div class="err">Compte Vinted non reconnu.</div><button class="btn pri" onclick="login()">Se reconnecter</button></div>`;return}
@@ -369,9 +369,13 @@ const comps=()=>JSON.parse(localStorage.getItem('comps')||'[]');
 function addComp(){const v=$('cpIn').value;const m=v.match(/member\/(\d+)/)||v.match(/^\s*(\d{4,})\s*$/);if(!m){toast('Colle le lien du profil Vinted du vendeur');return}
  const C=comps();if(!C.some(c=>c.uid===m[1])){C.push({uid:m[1],login:''});localStorage.setItem('comps',JSON.stringify(C))}loadComp()}
 function delComp(uid){localStorage.setItem('comps',JSON.stringify(comps().filter(c=>c.uid!==uid)));localStorage.removeItem('comp_'+uid);loadComp()}
+const isFol=uid=>comps().some(c=>c.uid===String(uid));
+function toggleFollow(uid,login){uid=String(uid);let C=comps();const on=C.some(c=>c.uid===uid);
+ if(on){C=C.filter(c=>c.uid!==uid);localStorage.removeItem('comp_'+uid);toast('Vendeur retiré du suivi')}else{C.push({uid,login:login||''});toast('Vendeur suivi · visible dans Concurrents')}
+ localStorage.setItem('comps',JSON.stringify(C));document.querySelectorAll('[data-fu="'+uid+'"]').forEach(b=>{if(b.dataset.big){b.textContent=on?'Suivre ce vendeur':'✓ Suivi · arrêter';b.classList.toggle('pri',on)}else b.textContent=on?'Suivre le vendeur':'✓ Vendeur suivi'})}
 function followUid(uid){const C=comps();if(!C.some(c=>c.uid===uid)){C.push({uid,login:''});localStorage.setItem('comps',JSON.stringify(C));toast('Vendeur suivi')}else toast('Déjà suivi')}
 async function loadComp(){const P=$('p-comp');if(!logged()){P.innerHTML=needLogin();return}const C=comps();
- P.innerHTML=`<h1>Concurrents</h1><p class="muted small">Flipr compare avec ton dernier passage : ventes, nouveaux articles, baisses de prix.</p>
+ P.innerHTML=`<h1>Concurrents</h1><p class="muted small">${C.length?C.length+' vendeur'+(C.length>1?'s':'')+' suivi'+(C.length>1?'s':'')+'. ':''}Flipr compare avec ton dernier passage : ventes, nouveaux articles, baisses de prix. Les vendeurs ne savent pas qu'ils sont suivis.</p>
   <div class="panel"><div style="display:flex;gap:8px"><input id="cpIn" class="inp" placeholder="Lien du profil Vinted" style="flex:1;min-width:0"><button class="btn pri" onclick="addComp()">Suivre</button></div></div>
   <div id="cpList">${C.length?'<div class="panel" style="text-align:center"><span class="spin"></span> &nbsp;Relevé en cours…</div>':'<div class="panel muted">Aucun concurrent suivi. Colle le lien d\'un profil Vinted ci-dessus.</div>'}</div>`;
  let html='';for(const c of C){try{const S=await V('js-shop',[c.uid]);const prev=JSON.parse(localStorage.getItem('comp_'+c.uid)||'null');
@@ -381,7 +385,7 @@ async function loadComp(){const P=$('p-comp');if(!logged()){P.innerHTML=needLogi
     for(const i of S.items){const o=prev.items[i.id];if(!o)ev.push(`<div class="small">Nouveau : <b>${esc(i.title)}</b> à ${eur(i.price)}</div>`);else{if(i.price<o.p)ev.push(`<div class="small">Baisse : <b>${esc(i.title)}</b> ${eur(o.p)} → ${eur(i.price)}</div>`);if(i.favs-o.f>=2)ev.push(`<div class="small">♥ +${i.favs-o.f} : <b>${esc(i.title)}</b></div>`)}}
     for(const id in prev.items)if(!now.items[id])ev.push(`<div class="small">Parti (vendu ou retiré) : <b>${esc(prev.items[id].t)}</b> à ${eur(prev.items[id].p)}</div>`)}
    const top=[...S.items].sort((a,b)=>b.favs-a.favs).slice(0,3);
-   html+=`<div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(S.login||c.uid)}</b><button class="btn sm" onclick="delComp('${c.uid}')">Ne plus suivre</button></div>
+   html+=`<div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(S.login||c.uid)}</b><button class="btn sm" style="color:var(--red)" onclick="delComp('${c.uid}')">Ne plus suivre</button></div>
     <div class="small muted">${S.items.length} articles · ${S.sold??'–'} ventes · ${prev?'depuis '+new Date(prev.ts).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'premier relevé'}</div>
     <div style="margin:8px 0">${prev?(ev.length?ev.slice(0,12).join(''):'<span class="small muted">Rien de nouveau.</span>'):'<span class="small muted">Les changements s\'afficheront au prochain passage.</span>'}</div>
     ${top.map(i=>`<a class="row" onclick="openItem('${esc(i.id)}')"><img loading="lazy" src="${esc(i.photo)}"><div class="b"><div class="t">${esc(i.title)}</div><b>${eur(i.price)}</b><div class="small muted">♥ ${i.favs}</div></div></a>`).join('')}</div>`}
@@ -405,7 +409,7 @@ async function openItem(id,mine){const base=(window.__shop||[]).find(x=>x.id===i
     ${isMine?`<div class="panel" style="background:var(--brand-50);border-color:#b7e1e4"><b style="color:var(--brand)">C'est ton article</b>
       <button class="btn pri" style="width:100%;margin-top:10px" onclick="closeSheet();improve(window.__item)">Améliorer avec l'IA</button>
       <button class="btn" style="width:100%;margin-top:8px" onclick="editItem()">Modifier le titre, la description, le prix</button></div>`
-    :`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${esc(s.login||'Vendeur')}</b><div class="small muted">${s.reviews!=null?s.reviews+' évaluations':''}</div></div>${s.user_id?`<button class="btn sm pri" onclick="followUid('${esc(s.user_id)}')">Suivre ce vendeur</button>`:''}</div></div>`}
+    :`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${esc(s.login||'Vendeur')}</b><div class="small muted">${s.reviews!=null?s.reviews+' évaluations':''}</div></div>${s.user_id?`<button class="btn sm ${isFol(s.user_id)?'':'pri'}" data-fu="${esc(s.user_id)}" data-big="1" onclick="toggleFollow('${esc(s.user_id)}','${esc(s.login||'')}')">${isFol(s.user_id)?'✓ Suivi · arrêter':'Suivre ce vendeur'}</button>`:''}</div></div>`}
     <button class="btn" style="width:100%;margin-top:12px" onclick="$('q').value=window.__item.title;closeSheet();doSearch()">Comparer les prix de ce produit</button>
     <div style="text-align:center;margin-top:14px"><a class="small muted" href="https://www.vinted.fr/items/${esc(id)}">Voir cette annonce dans Vinted</a></div></div>`}
  catch(e){if($('sheet'))$('sheetBody').querySelector('.panel').innerHTML=`<span class="err">${esc(e.message)}</span>`}}
