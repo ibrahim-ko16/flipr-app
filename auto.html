@@ -1,4 +1,4 @@
-<!doctype html><!--flipr-ui 1.16.0--><html lang="fr"><head><meta charset="utf-8">
+<!doctype html><!--flipr-ui 1.17.0--><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Flipr</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--line:#e7e9ee;--line2:#f0f2f5;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--brand:#0d7c86;--brand-50:#e8f5f6;--green:#15803d;--red:#dc2626;--amber:#b45309;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
@@ -144,15 +144,17 @@ async ([title, desc, photos, price]) => {
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const find = (sels) => { for (const s of sels) { const e = document.querySelector(s); if (e) return e; } return null; };
   let t = null, d = null;
+  const need = !!(title || desc);
   for (let i = 0; i < 40 && !(t && d); i++) {
     t = find(['input[name="title"]', 'input#title', '[data-testid*="title"] input', 'input[id*="title" i]']);
     d = find(['textarea[name="description"]', 'textarea#description', '[data-testid*="description"] textarea', 'textarea[id*="description" i]']);
+    if (!need && document.querySelector('input[type="file"]')) break;
     if (!(t && d)) await wait(500);
   }
   const set = (el, proto, v) => { const st = Object.getOwnPropertyDescriptor(proto, 'value').set; st.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); el.dispatchEvent(new Event('blur', { bubbles: true })); };
   const out = { title: false, desc: false, photos: 0 };
-  if (t) { set(t, HTMLInputElement.prototype, title); out.title = true; }
-  if (d) { set(d, HTMLTextAreaElement.prototype, desc); out.desc = true; }
+  if (t && title) { set(t, HTMLInputElement.prototype, title); out.title = true; }
+  if (d && desc) { set(d, HTMLTextAreaElement.prototype, desc); out.desc = true; }
   if (price) { const pr = find(['input[name="price"]', 'input#price', '[data-testid*="price"] input']); if (pr) { set(pr, HTMLInputElement.prototype, String(price).replace('.', ',')); out.price = true; } }
   const f = document.querySelector('input[type="file"]');
   if (f && photos && photos.length) {
@@ -162,7 +164,7 @@ async ([title, desc, photos, price]) => {
       f.files = dt.files; f.dispatchEvent(new Event('change', { bubbles: true })); out.photos = photos.length;
     } catch (e) {}
   }
-  if (t) t.scrollIntoView({ block: 'center' });
+  if (out.photos && f) f.scrollIntoView({ block: 'center' }); else if (t) t.scrollIntoView({ block: 'center' });
   return out;
 }
 </script>
@@ -333,8 +335,9 @@ function paintCreate(){const P=$('p-create');const notes=($('crNotes')||{}).valu
  <div class="panel"><b>1. Photos</b> <span class="small muted">${CR.photos.length}/4 · touche une photo pour l'agrandir et comparer avant / après</span>
   <label class="btn" style="width:100%;margin:10px 0"><input type="file" accept="image/*" multiple hidden onchange="pickPhotos(this.files);this.value=''">Prendre ou choisir des photos</label>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${CR.photos.map((p,k)=>`<div style="position:relative" onclick="viewPhoto(${k})"><img src="data:image/jpeg;base64,${(!p.keep&&p.out)||p.orig}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px"><span class="pill" style="position:absolute;left:3px;bottom:3px;font-size:10px">${p.keep||!p.out?'Originale':'Retouchée'}</span></div>`).join('')}</div>
+  ${CR.item&&CR.photos.length?`<button class="btn" style="width:100%;margin-top:10px" onclick="publish('photos')">Envoyer seulement les photos sur Vinted</button><p class="small muted">Les photos retouchées s'ajoutent après celles déjà en ligne : supprime les anciennes dans la page Vinted avant d'enregistrer. Le texte ne change pas.</p>`:''}
   ${CR.photos.length?`<button class="btn sm" style="margin-top:10px" onclick="savePhotos()">Enregistrer les photos dans la galerie</button> <button class="btn sm" style="margin-top:10px" onclick="CR.photos=[];CR.item=null;CR.res=null;paintCreate()">Tout effacer</button>`:''}</div>
- <div class="panel"><b>2. Infos (facultatif)</b>
+ <div class="panel"><b>2. Texte de l'annonce par l'IA</b>${CR.item?'<p class="small muted">Facultatif si tu veux changer seulement les photos.</p>':''}
   <select id="crCond" class="btn" style="width:100%;margin-top:10px;justify-content:flex-start"><option value="">État : l'IA choisit</option>${['Neuf avec étiquette','Neuf sans étiquette','Très bon état','Bon état','Satisfaisant'].map(o=>`<option ${o===cond?'selected':''}>${o}</option>`).join('')}</select>
   <textarea id="crNotes" class="inp" style="margin-top:10px" placeholder="Précisions : sous blister, couverture intégrée au livre, 100 ml…">${esc(notes)}</textarea>
   <button class="btn pri" style="width:100%;margin-top:10px" id="crGo" onclick="generate()">Générer l'annonce</button></div>
@@ -363,11 +366,17 @@ function renderListing(){const L=CR.res;return `<div class="panel"><div style="d
   <div class="lab">Description</div><div style="white-space:pre-wrap;line-height:1.5">${esc(L.vinted_description)}</div>
   <div class="small muted" style="margin-top:10px">Catégorie conseillée : ${esc(L.category||'–')} · État : ${esc(L.condition||'–')}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" onclick="cp(CR.res.vinted_title,'Titre copié')">Copier le titre</button><button class="btn sm" onclick="cp(CR.res.vinted_description,'Description copiée')">Copier la description</button></div>
-  ${CR.item?`<button class="btn pri" style="width:100%;margin-top:12px" onclick="publish()">Mettre à jour sur Vinted</button><p class="small muted">Flipr ouvre ton annonce, remplit le titre, la description et ajoute les photos. Tu vérifies, puis tu appuies sur « Enregistrer » dans Vinted.</p>`:`<p class="small muted">Pour une nouvelle annonce : enregistre les photos, copie le texte, puis « Vendre » dans Vinted.</p>`}</div>`}
-async function publish(){if(!CR.item||!CR.res)return;window.__pub={title:CR.res.vinted_title,desc:CR.res.vinted_description,photos:finalPhotos(),done:false};
- A.vintedOpen('https://www.vinted.fr/items/'+CR.item.id+'/edit')}
+  ${CR.item?`<div class="lab">Envoyer sur Vinted</div>
+   <button class="btn pri" style="width:100%;margin-top:8px" onclick="publish('text')">Le texte seulement</button>
+   <button class="btn" style="width:100%;margin-top:8px" onclick="publish('both')">Le texte et les photos retouchées</button>
+   <p class="small muted">Flipr ouvre ton annonce dans Vinted et la remplit. Tu vérifies, puis tu appuies sur « Enregistrer ». Avec « le texte seulement », tes photos en ligne ne bougent pas.</p>`
+  :`<button class="btn pri" style="width:100%;margin-top:12px" onclick="publish('new')">Préparer l'annonce sur Vinted</button><p class="small muted">Flipr ouvre « Vendre » dans Vinted et met les photos, le titre et la description. Tu choisis la catégorie et le prix, puis tu publies.</p>`}</div>`}
+function publish(mode){if(!logged()){toast('Connecte d\'abord ton Vinted (onglet Compte)');return}
+ if(mode==='photos'){if(!CR.item||!CR.photos.length)return;window.__pub={title:null,desc:null,photos:finalPhotos(),done:false,mode}}
+ else{if(!CR.res)return;if(mode!=='new'&&!CR.item)return;window.__pub={title:CR.res.vinted_title,desc:CR.res.vinted_description,photos:mode==='text'?[]:finalPhotos(),done:false,mode}}
+ A.vintedOpen(mode==='new'?'https://www.vinted.fr/items/new':'https://www.vinted.fr/items/'+CR.item.id+'/edit')}
 window.__vnav=async()=>{const p=window.__pub;if(!p||p.done)return;p.done=true;await new Promise(r=>setTimeout(r,1500));
- try{const r=await V('js-fill',[p.title,p.desc,p.photos,p.price||null]);A.toast(r.title&&r.desc?'Titre et description remplis'+(r.photos?', '+r.photos+' photos ajoutées':'')+'. Vérifie puis enregistre.':'Remplissage automatique impossible sur cette page : colle le texte à la main.')}
+ try{const r=await V('js-fill',[p.title,p.desc,p.photos,p.price||null]);const bits=[];if(r.title&&r.desc)bits.push('titre et description remplis');if(r.price)bits.push('prix rempli');if(r.photos)bits.push(r.photos+' photo'+(r.photos>1?'s':'')+' ajoutée'+(r.photos>1?'s':''));const dup=r.photos&&p.mode!=='new'?' Supprime les anciennes photos avant d\'enregistrer.':'';A.toast(bits.length?bits.join(', ').replace(/^./,c=>c.toUpperCase())+'.'+dup+' Vérifie puis enregistre.':'Remplissage automatique impossible sur cette page : fais la modification à la main.')}
  catch(e){A.toast('Remplissage automatique impossible : colle le texte à la main.')}};
 /* ----- concurrents : suivi et nouveautés, stockés dans le téléphone ----- */
 const comps=()=>JSON.parse(localStorage.getItem('comps')||'[]');
