@@ -1,4 +1,4 @@
-<!doctype html><!--flipr-ui 1.21.0--><html lang="fr"><head><meta charset="utf-8">
+<!doctype html><!--flipr-ui 1.22.0--><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Flipr</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--line:#e7e9ee;--line2:#f0f2f5;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--brand:#0d7c86;--brand-50:#e8f5f6;--green:#15803d;--red:#dc2626;--amber:#b45309;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
@@ -372,10 +372,38 @@ async function loadShop(){const P=$('p-shop');if(!logged()){P.innerHTML=needLogi
   const ds=prev&&prev.sold!=null&&S.sold!=null?S.sold-prev.sold:0;
   P.innerHTML=`<button class="back" onclick="go('account')"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Compte</button><h1>Ma boutique · ${esc(S.login)}</h1><p class="muted small">Lu à l'instant depuis ce téléphone${prev?' · évolution depuis le dernier passage':''}.</p>
    <div class="kpis k3"><div class="kpi"><div class="l">En ligne</div><div class="v">${S.items.length}</div></div><div class="kpi"><div class="l">Ventes</div><div class="v">${S.sold??'–'}${ds>0?' <span style="font-size:13px">+'+ds+'</span>':''}</div></div><div class="kpi"><div class="l">Favoris</div><div class="v">${favs}</div></div></div>
+   <button class="btn pri" style="width:100%;margin-top:12px" onclick="auditShop()">Bilan des prix de ma boutique</button><p class="small muted" style="text-align:center">Flipr compare chaque article avec le marché : trop cher, bien placé ou peut monter.</p>
    <div class="panel">${S.items.sort((a,b)=>b.favs-a.favs).map(i=>`<a class="row" onclick="openItem('${esc(i.id)}',true)"><img loading="lazy" src="${esc(i.photo)}"><div class="b"><div class="t">${esc(i.title)}</div><div><b>${eur(i.price)}</b></div><div class="small muted">♥ ${i.favs} ${d(i)>0?`<span class="pill g">+${d(i)}</span>`:''} · ${i.views} vues</div>
     <button class="btn sm" style="margin-top:6px" onclick="event.stopPropagation();$('q').value=this.dataset.t;doSearch()" data-t="${esc(i.title)}">Comparer les prix</button> <button class="btn sm pri" style="margin-top:6px" onclick="event.stopPropagation();improve(window.__shop.find(x=>x.id==='${esc(i.id)}'))">Améliorer avec l'IA</button></div></a>`).join('')||'<div class="muted">Aucun article en ligne.</div>'}</div>`}
  catch(e){P.innerHTML=`<div class="panel"><div class="err">${esc(e.message)}</div><button class="btn" onclick="loadShop()">Réessayer</button></div>`}}
 
+/* ----- bilan des prix de la boutique ----- */
+const STOP=new Set('les des une pour avec sans dans sur par aux et ou de du la le en un au tres très neuf neuve etat état bon taille lot comme jamais porte porté portee portée vends'.split(' '));
+function kwOf(t){const w=nrm(t).split(/[^a-z0-9]+/).filter(x=>(x.length>=3||/^\d{2,}$/.test(x))&&!STOP.has(x));return (w.length>=2?w:nrm(t).split(/[^a-z0-9]+/).filter(Boolean)).slice(0,3)}
+let AUD=0;
+async function auditShop(force){const uid=myUid(),items=(window.__shop||[]).slice();if(!items.length){toast('Aucun article en ligne');return}const P=$('p-shop');const key='audit_'+uid;let R=LS(key,null);const my=++AUD;
+ const head=`<button class="back" onclick="AUD++;loadShop()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Ma boutique</button><h1>Bilan des prix</h1>`;
+ if(force||!R||Date.now()-R.ts>24*3600000||items.some(i=>!R.r[i.id]||R.r[i.id].p!==i.price)){R={ts:Date.now(),r:{}};
+  for(let k=0;k<items.length;k++){if(my!==AUD||page!=='shop')return;const i=items[k];
+   P.innerHTML=head+`<div class="panel" style="text-align:center;padding:26px 16px"><span class="spin"></span><p style="margin:12px 0 0"><b>Article ${k+1} sur ${items.length}</b></p><p class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.title)}</p><div style="height:6px;background:var(--line2);border-radius:3px;margin-top:14px;overflow:hidden"><div style="height:100%;width:${Math.round(k/items.length*100)}%;background:var(--brand)"></div></div><p class="small muted" style="margin-top:10px">Flipr avance doucement, comme une personne, pour ne pas déranger Vinted. Reste sur cet écran.</p></div>`;
+   const ws=kwOf(i.title),q=ws.join(' ');let o={p:i.price,q,n:0,med:null};
+   try{const L=await V('js-search',[q]);const C=L.filter(l=>l.user_id!==uid&&l.id!==i.id&&l.price>0&&ws.every(w=>new RegExp('(^|[^a-z0-9])'+w+'([^a-z0-9]|$)').test(nrm(l.title))));const pr=C.map(l=>l.price).sort((a,b)=>a-b);o.n=pr.length;if(pr.length>=4){o.med=pr[Math.floor(pr.length/2)];o.min=pr[0]}}catch(e){o.err=1}
+   R.r[i.id]=o;await new Promise(r=>setTimeout(r,1300+Math.random()*900))}
+  LW(key,R)}
+ if(my!==AUD||page!=='shop')return;const U=new Set(LS('uniq_'+uid,[]));
+ const verdict=i=>{const o=R.r[i.id];if(U.has(i.id))return 'u';if(!o||!o.med)return 'n';const r=i.price/o.med;return r>1.15?'c':r<0.85?'m':'ok'};
+ const G={c:[],m:[],ok:[],n:[],u:[]};items.forEach(i=>G[verdict(i)].push(i));G.c.sort((a,b)=>b.price/R.r[b.id].med-a.price/R.r[a.id].med);G.m.sort((a,b)=>a.price/R.r[a.id].med-b.price/R.r[b.id].med);
+ const row=(i,v)=>{const o=R.r[i.id]||{};const sug=o.med?Math.round(o.med):null;const d=o.med?Math.round((i.price-o.med)/o.med*100):0;
+  return `<div class="trk"><div class="row" style="border:0;padding:0" onclick="openItem('${esc(i.id)}',true)"><img loading="lazy" src="${esc(i.photo)}"><div class="b"><div class="t">${esc(i.title)}</div><div><b>${eur(i.price)}</b> ${v==='c'?`<span class="pill r">+${d} % vs marché</span>`:v==='m'?`<span class="pill g">${d} % vs marché</span>`:v==='ok'?'<span class="pill">au prix du marché</span>':''}</div><div class="small muted">${o.med?'Médiane '+eur0(o.med)+' · dès '+eur0(o.min)+' · '+o.n+' annonces comparables':v==='u'?'Marqué comme produit unique':'Pas assez d\'annonces comparables'} · ♥ ${i.favs}</div></div></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${(v==='c'||v==='m')&&sug?`<button class="btn sm pri" onclick="quickPrice('${esc(i.id)}',${sug})">Mettre à ${sug} €</button>`:''}${o.q&&v!=='u'?`<button class="btn sm" onclick="auditSee('${esc(i.id)}')">Voir les annonces</button>`:''}${v==='u'?`<button class="btn sm" onclick="uniq('${esc(i.id)}',0)">Comparer à nouveau</button>`:v!=='n'?`<button class="btn sm" onclick="uniq('${esc(i.id)}',1)">Produit unique</button>`:''}</div></div>`};
+ const sec=(t,h,L,v)=>L.length?`<div class="panel"><b>${t}</b> <span class="small muted">· ${L.length}</span><p class="small muted">${h}</p>${L.map(i=>row(i,v)).join('')}</div>`:'';
+ P.innerHTML=head+`<p class="muted small">Relevé ${ago(R.ts)} · ${items.length} articles. Comparaison faite sur les titres : touche « Voir les annonces » pour vérifier avant de changer un prix.</p>
+  <div class="k4"><div><b style="color:var(--red)">${G.c.length}</b><span>Trop chers</span></div><div><b>${G.ok.length}</b><span>Bien placés</span></div><div><b style="color:var(--green)">${G.m.length}</b><span>Peuvent monter</span></div><div><b>${G.n.length+G.u.length}</b><span>Sans comparaison</span></div></div>
+  ${sec('Trop chers','Plus de 15 % au-dessus du prix médian : ils risquent de rester en ligne.',G.c,'c')}${sec('Peuvent monter','Plus de 15 % sous le prix médian : tu peux gagner plus sans perdre la vente.',G.m,'m')}${sec('Bien placés','Dans la zone du marché.',G.ok,'ok')}${sec('Sans comparaison','Pas assez d\'annonces semblables pour juger.',G.n,'n')}${sec('Produits uniques','Articles que tu as sortis de la comparaison.',G.u,'u')}
+  <button class="btn" style="width:100%;margin-top:14px" onclick="auditShop(true)">Refaire le bilan</button>`;scrollTo(0,0)}
+function uniq(id,on){const k='uniq_'+myUid();const U=new Set(LS(k,[]));if(on)U.add(id);else U.delete(id);LW(k,[...U]);auditShop()}
+function auditSee(id){const i=(window.__shop||[]).find(x=>x.id===id);const R=LS('audit_'+myUid(),null);if(!i||!R||!R.r[id])return;REF={id:i.id,title:i.title,price:i.price,photo:i.photo};CAT=null;$('q').value=R.r[id].q;MODE='exact';doSearch()}
+function quickPrice(id,price){if(!logged()){toast('Connecte d\'abord ton Vinted (onglet Compte)');return}window.__pub={title:null,desc:null,price,photos:[],done:false,mode:'text'};A.vintedOpen('https://www.vinted.fr/items/'+id+'/edit')}
 /* ----- appels natifs (IA, images) ----- */
 function N(fn,...args){return new Promise((ok,no)=>{const id='n'+(++SEQ);PEND[id]={ok,no,t:setTimeout(()=>{delete PEND[id];no(new Error('Pas de réponse.'))},130000)};A[fn](id,...args)})}
 /* ----- recherche par photo ----- */
