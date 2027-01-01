@@ -1,4 +1,4 @@
-<!doctype html><!--flipr-ui 1.19.0--><html lang="fr"><head><meta charset="utf-8">
+<!doctype html><!--flipr-ui 1.20.0--><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Flipr</title>
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--line:#e7e9ee;--line2:#f0f2f5;--ink:#0f172a;--ink2:#475569;--ink3:#94a3b8;--brand:#0d7c86;--brand-50:#e8f5f6;--green:#15803d;--red:#dc2626;--amber:#b45309;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
@@ -35,7 +35,7 @@ h1{font-size:22px;font-weight:700;margin:0 0 2px;letter-spacing:-.4px}.muted{col
 .row img{width:68px;height:88px;border-radius:10px;object-fit:cover;background:var(--line2);flex:none}
 .row .b{flex:1;min-width:0}.row .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg{display:flex;background:var(--line2);border-radius:11px;padding:3px;gap:2px;margin-top:12px}
-.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:9px;font-weight:600;font-size:13px;color:var(--ink2);white-space:nowrap}
+.seg button{min-width:0;flex:1;border:0;background:none;padding:8px 2px;border-radius:9px;font-weight:600;font-size:12.5px;letter-spacing:-.2px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg button.on{background:#fff;color:var(--brand);box-shadow:var(--sh)}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 6px calc(6px + env(safe-area-inset-bottom))}
 .nav button{min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;letter-spacing:-.2px;color:var(--ink2);padding:7px 0;white-space:nowrap}
@@ -84,8 +84,8 @@ h1{font-size:22px;font-weight:700;margin:0 0 2px;letter-spacing:-.4px}.muted{col
 </nav>
 
 <script type="text/plain" id="js-search">
-async ([q, cat]) => {
-  const r = await fetch('/catalog?' + (cat ? 'catalog[]=' + encodeURIComponent(cat) + '&' : '') + (q ? 'search_text=' + encodeURIComponent(q) : ''), { headers: { 'RSC': '1' } });
+async ([q, cat, page]) => {
+  const r = await fetch('/catalog?' + (cat ? 'catalog[]=' + encodeURIComponent(cat) + '&' : '') + (q ? 'search_text=' + encodeURIComponent(q) : '') + (page > 1 ? '&page=' + page : ''), { headers: { 'RSC': '1' } });
   const txt = await r.text();
   const key = '"productItem":';
   if (r.status !== 200 || txt.indexOf(key) < 0) throw new Error('Vinted a répondu ' + r.status);
@@ -336,7 +336,7 @@ const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036
 let MODE='exact',SORT='fav';
 async function doSearch(ph){const q=$('q').value.trim();if(!q&&!CAT)return;if(q)$('qx').classList.remove('hide');if(page!=='search')go('search');
  $('p-search').innerHTML=`<div class="sk" style="height:26px;width:55%"></div><div class="kpis">${'<div class="sk" style="height:72px"></div>'.repeat(4)}</div><div class="grid">${'<div><div class="sk" style="aspect-ratio:3/4"></div><div class="sk" style="height:12px;width:70%;margin-top:8px"></div></div>'.repeat(6)}</div>`;
- try{const t=Date.now();const L=await V('js-search',[q,CAT?CAT.i:null]);window.__res={q,L,ms:Date.now()-t,ph:ph&&ph.b64?ph:null,cat:CAT};
+ try{const t=Date.now();const L=await V('js-search',[q,CAT?CAT.i:null]);window.__res={q,L,ms:Date.now()-t,ph:ph&&ph.b64?ph:null,cat:CAT,pg:1,more:L.length>=90};
   const P=L.map(l=>l.price).filter(x=>x>0).sort((a,b)=>a-b);const med=P.length?P[Math.floor(P.length/2)]:null;
   if(q&&!CAT){const H=JSON.parse(localStorage.getItem('hist')||'[]').filter(h=>h.q!==q);H.unshift({q,n:L.length,med,ts:Date.now()});localStorage.setItem('hist',JSON.stringify(H.slice(0,12)))}
   if(q&&!CAT){const T=tracks();const t=T.find(t=>nrm(t.q)===nrm(q));if(t){recordTrack(t,L);LW('tracks',T)}}
@@ -351,8 +351,9 @@ function paint(){const {q,L,ms,cat}=window.__res;const ws=nrm(q).split(/[^a-z0-9
   <div class="kpis"><div class="kpi"><div class="l">Le moins cher</div><div class="v">${eur0(P[0])}</div></div><div class="kpi"><div class="l">Prix médian</div><div class="v">${eur0(pc(.5))}</div><div class="h">50 % des annonces en dessous</div></div>
    <div class="kpi hl"><div class="l">Prix conseillé pour vendre</div><div class="v">${eur0(pc(.5))}</div></div><div class="kpi"><div class="l">Pour vendre vite</div><div class="v">${eur0(pc(.25))}</div></div></div>
   <div class="seg"><button class="${MODE==='exact'?'on':''}" onclick="MODE='exact';paint()">${ph&&ph.same?'Identiques':'Produit exact'}</button>${ph&&ph.same?`<button class="${MODE==='sim'?'on':''}" onclick="MODE='sim';paint()">+ Similaires</button>`:''}<button class="${MODE==='all'?'on':''}" onclick="MODE='all';paint()">Tout (${L.length})</button></div>
-  <div class="seg"><button class="${SORT==='fav'?'on':''}" onclick="SORT='fav';paint()">Plus aimés</button><button class="${SORT==='asc'?'on':''}" onclick="SORT='asc';paint()">Moins chers</button><button class="${SORT==='desc'?'on':''}" onclick="SORT='desc';paint()">Plus chers</button></div>
-  <div class="grid">${R.map(l=>`<a class="card" onclick="openItem('${esc(l.id)}')"><div class="im"><img loading="lazy" src="${esc(l.photo)}">${l.favs?`<div class="fav">${H}${l.favs}</div>`:''}</div><div class="t">${esc(l.title)}</div><div class="s">${esc(l.sub||'')}&nbsp;</div><div class="p">${eur(l.price)}</div>${l.user_id?`<button class="link" data-fu="${esc(l.user_id)}" onclick="event.stopPropagation();toggleFollow('${esc(l.user_id)}','')">${isFol(l.user_id)?'✓ Vendeur suivi':'Suivre le vendeur'}</button>`:''}</a>`).join('')}</div>`}
+  <div class="seg"><button class="${SORT==='rel'?'on':''}" onclick="SORT='rel';paint()">Comme Vinted</button><button class="${SORT==='fav'?'on':''}" onclick="SORT='fav';paint()">Plus aimés</button><button class="${SORT==='asc'?'on':''}" onclick="SORT='asc';paint()">Moins chers</button><button class="${SORT==='desc'?'on':''}" onclick="SORT='desc';paint()">Plus chers</button></div>
+  <div class="grid">${R.map(l=>`<a class="card" onclick="openItem('${esc(l.id)}')"><div class="im"><img loading="lazy" src="${esc(l.photo)}">${l.favs?`<div class="fav">${H}${l.favs}</div>`:''}</div><div class="t">${esc(l.title)}</div><div class="s">${esc(l.sub||'')}&nbsp;</div><div class="p">${eur(l.price)}</div>${l.user_id?`<button class="link" data-fu="${esc(l.user_id)}" onclick="event.stopPropagation();toggleFollow('${esc(l.user_id)}','')">${isFol(l.user_id)?'✓ Vendeur suivi':'Suivre le vendeur'}</button>`:''}</a>`).join('')}</div>${window.__res.more?`<button class="btn" id="moreBtn" style="width:100%;margin-top:16px" onclick="moreRes()">Afficher plus d'annonces</button>`:''}<p class="small muted" style="text-align:center;margin-top:10px">${L.length} annonces chargées · mêmes annonces et même ordre que Vinted avec « Comme Vinted »</p>`}
+async function moreRes(){const r=window.__res;if(!r||r.busy)return;r.busy=true;const b=$('moreBtn');if(b)b.innerHTML='<span class="spin"></span>';const y=scrollY;try{const N2=await V('js-search',[r.q,r.cat?r.cat.i:null,r.pg+1]);const seen=new Set(r.L.map(l=>l.id));const add=N2.filter(l=>!seen.has(l.id));r.L=r.L.concat(add);r.pg++;r.more=N2.length>=90&&add.length>0&&r.pg<10}catch(e){toast(e.message)}r.busy=false;if(window.__res===r){paint();scrollTo(0,y)}}
 /* ----- ma boutique ----- */
 async function loadShop(){const P=$('p-shop');if(!logged()){P.innerHTML=needLogin();return}
  const uid=myUid();if(!uid){P.innerHTML=`<div class="panel"><div class="err">Compte Vinted non reconnu.</div><button class="btn pri" onclick="login()">Se reconnecter</button></div>`;return}
@@ -514,7 +515,7 @@ async function browse(path){if(path)BPATH=path;window.__res=null;REF=null;CAT=nu
  P.innerHTML=`<button class="back" onclick="${BPATH.length?`browse(${up})`:'goHome()'}"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>${BPATH.length?(names.length>1?esc(names[names.length-2]):'Catégories'):'Accueil'}</button>
   <h1>${node?esc(node.t):'Parcourir'}</h1><p class="muted small">${node?esc(names.join(' › ')):'Choisis une catégorie : Flipr te montre les annonces et compare les prix.'}</p>
   <div class="panel" style="padding:4px 14px">${node?`<div class="cat all" onclick="pickCat(${node.i})"><b>Tout voir dans « ${esc(node.t)} »</b>${CH}</div>`:''}${list.map(n=>`<div class="cat" onclick="${n.c.length?`browse(${JSON.stringify(BPATH.concat(n.i))})`:`pickCat(${n.i},${JSON.stringify(BPATH)})`}"><span>${esc(n.t)}</span>${CH}</div>`).join('')}</div>`;scrollTo(0,0)}
-async function pickCat(id,base){const T=await getTree();const ids=base?base.concat(id):BPATH;let list=T,names=[],node=null;for(const i of ids){node=list.find(n=>n.i===i);if(!node)return;names.push(node.t);list=node.c}CAT={i:node.i,t:node.t,path:names.join(' › ')};MODE='all';doSearch()}
+async function pickCat(id,base){const T=await getTree();const ids=base?base.concat(id):BPATH;let list=T,names=[],node=null;for(const i of ids){node=list.find(n=>n.i===i);if(!node)return;names.push(node.t);list=node.c}CAT={i:node.i,t:node.t,path:names.join(' › ')};MODE='all';SORT='rel';doSearch()}
 /* ----- produit de référence, gardé en haut pendant la comparaison ----- */
 let REF=null;
 function compareItem(){const i=window.__item;REF={id:i.id,title:i.title,price:i.price,photo:i.photo};$('q').value=i.title;closeSheet();doSearch()}
